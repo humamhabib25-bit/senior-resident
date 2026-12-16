@@ -1,0 +1,771 @@
+// قاعدة المعرفة لقسم جراحة الصدر والأوعية الدموية
+// المحتوى ملخّص سريري بكلماتنا مبني على الإرشادات المذكورة بكل حالة.
+// هو أداة تذكير للمقيم الأقدم وما يعوّض الحكم السريري ولا قرار الاختصاصي.
+// كل حالة: key, name, ar, group, keywords, workup (فحوصات مطلوبة)، phases (الخطوات حسب المرحلة)،
+// complications (المضاعفات مع نافذة ظهورها بعد العملية)، redflags، refs.
+
+export const KB_VERSION = '2026.12-3';
+
+export const SOURCES_CHECKED = '2026-12-16';
+// v: true = تم التحقق من العنوان والسنة مقابل المصدر الرسمي بتاريخ SOURCES_CHECKED
+export const SOURCES = [
+  { id: 'rutherford', title: "Rutherford's Vascular Surgery and Endovascular Therapy", kind: 'كتاب', note: 'المرجع الأساسي للأوعية الدموية' },
+  { id: 'shields', title: "Shields' General Thoracic Surgery", kind: 'كتاب', note: 'المرجع الأساسي لجراحة الصدر' },
+  { id: 'sabiston', title: 'Sabiston Textbook of Surgery / Sabiston & Spencer Surgery of the Chest', kind: 'كتاب', note: '' },
+  { id: 'kirklin', title: 'Kirklin/Barratt-Boyes Cardiac Surgery', kind: 'كتاب', note: 'للأبهر الصدري والتسليخ' },
+  { id: 'esvs_ali', title: 'ESVS 2020 Clinical Practice Guidelines on the Management of Acute Limb Ischaemia', kind: 'إرشادات', note: 'تحديث قيد الإعداد عند ESVS', url: 'PM:ESVS 2020 Clinical Practice Guidelines Acute Limb Ischaemia' },
+  { id: 'gvg_clti', title: 'Global Vascular Guidelines on CLTI (ESVS/SVS/WFVS 2019) + 2024 ESC PAAD', kind: 'إرشادات', note: 'WIfI و GLASS', url: 'PM:Global vascular guidelines on the management of chronic limb-threatening ischemia' },
+  { id: 'iwgdf', title: 'IWGDF/IDSA 2023 Guidelines on Diabetes-related Foot Infections', kind: 'إرشادات', note: 'Diabetes Metab Res Rev 2024;40:e3687', url: 'https://doi.org/10.1002/dmrr.3687', v: true },
+  { id: 'esvs_aaa', title: 'ESVS 2024 Clinical Practice Guidelines on Abdominal Aorto-Iliac Artery Aneurysms', kind: 'إرشادات', note: 'Eur J Vasc Endovasc Surg 2024;67:192–331', url: 'https://doi.org/10.1016/j.ejvs.2023.11.002', v: true },
+  { id: 'svs_aaa', title: 'SVS 2018 Practice Guidelines for AAA + ACC/AHA 2022 Aortic Disease', kind: 'إرشادات', note: '', url: 'PM:Society for Vascular Surgery practice guidelines abdominal aortic aneurysm 2018' },
+  { id: 'esvs_carotid', title: 'ESVS 2023 Guidelines on Atherosclerotic Carotid and Vertebral Artery Disease', kind: 'إرشادات', note: 'تحديث قيد الإعداد عند ESVS', url: 'PM:ESVS 2023 Clinical Practice Guidelines Atherosclerotic Carotid and Vertebral Artery Disease' },
+  { id: 'esc_aorta', title: '2024 ESC Guidelines for the management of Peripheral Arterial and Aortic Diseases', kind: 'إرشادات', note: 'Eur Heart J 2024;45:3538–3700', url: 'https://doi.org/10.1093/eurheartj/ehae179', v: true },
+  { id: 'esvs_thoracic', title: 'ESVS 2026 Guidelines on Descending Thoracic and Thoraco-Abdominal Aortic Diseases', kind: 'إرشادات', note: 'نُشرت كانون الأول 2025، تحل محل نسخة 2017', url: 'PM:ESVS 2026 Clinical Practice Guidelines Descending Thoracic Thoraco-Abdominal Aortic Diseases', v: true },
+  { id: 'esvs_vte', title: 'ESVS 2021 Guidelines on Venous Thrombosis + ACCP/CHEST', kind: 'إرشادات', note: 'تحديث قيد الإعداد عند ESVS', url: 'PM:ESVS 2021 Clinical Practice Guidelines Management of Venous Thrombosis' },
+  { id: 'esvs_cvd', title: 'ESVS 2022 Guidelines on Chronic Venous Disease of the Lower Limbs', kind: 'إرشادات', note: '', url: 'PM:ESVS 2022 Clinical Practice Guidelines Chronic Venous Disease Lower Limbs' },
+  { id: 'esvs_access', title: 'ESVS 2018 Vascular Access Guidelines + KDOQI 2019', kind: 'إرشادات', note: 'تحديث قيد الإعداد عند ESVS', url: 'PM:ESVS 2018 Clinical Practice Guidelines Vascular Access' },
+  { id: 'esvs_trauma', title: 'ESVS 2025 Clinical Practice Guidelines on the Management of Vascular Trauma', kind: 'إرشادات', note: 'Eur J Vasc Endovasc Surg 2025;69:179–237', url: 'https://doi.org/10.1016/j.ejvs.2024.12.018', v: true },
+  { id: 'esvs_mesenteric', title: 'ESVS 2025 Guidelines on Diseases of the Mesenteric and Renal Arteries and Veins', kind: 'إرشادات', note: 'Eur J Vasc Endovasc Surg 2025;70:153–218 — تحل محل 2017', url: 'https://doi.org/10.1016/j.ejvs.2025.06.010', v: true },
+  { id: 'bts_pleural', title: 'BTS Guideline for Pleural Disease (2023)', kind: 'إرشادات', note: 'Thorax 2023;78:s1–s42 — الريح الصدرية، الانصباب، التقيّح', url: 'https://www.brit-thoracic.org.uk/quality-improvement/guidelines/pleural-disease/', v: true },
+  { id: 'atls', title: 'ATLS 11th edition (ACS, 2025)', kind: 'دليل', note: 'xABCDE: السيطرة على النزف القاتل أولاً', url: 'https://www.facs.org/quality-programs/trauma/education/advanced-trauma-life-support/atls-11/', v: true },
+  { id: 'east_rib', title: 'EAST guidelines: rib fractures & hemothorax', kind: 'إرشادات', note: '', url: 'https://www.east.org/education-resources/practice-management-guidelines' },
+  { id: 'nccn_lung', title: 'NCCN NSCLC + ESTS/ERAS Society lung resection guidelines', kind: 'إرشادات', note: '', url: 'https://www.nccn.org/guidelines/category_1' },
+  { id: 'accp_hit', title: 'ASH 2018 Guideline on HIT', kind: 'إرشادات', note: '', url: 'PM:American Society of Hematology 2018 guidelines heparin-induced thrombocytopenia' },
+  { id: 'kdigo', title: 'KDIGO AKI & contrast guidance', kind: 'إرشادات', note: '', url: 'https://kdigo.org/guidelines/' },
+  { id: 'esc_periop', title: 'ESC 2022 Guidelines on Cardiovascular Assessment for Non-cardiac Surgery', kind: 'إرشادات', note: 'التقييم القلبي وإيقاف مضادات التخثر', url: 'PM:2022 ESC Guidelines cardiovascular assessment management patients undergoing non-cardiac surgery' },
+];
+export const sourceUrl = (s) => !s?.url ? null : s.url.startsWith('PM:') ? 'https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(s.url.slice(3)) : s.url;
+
+export const CONDITIONS = [
+  // ───────────── الأوعية الدموية ─────────────
+  {
+    key: 'ali', group: 'vascular', name: 'Acute limb ischaemia', ar: 'نقص التروية الحاد للطرف',
+    keywords: ['ali', 'acute limb', 'embol', 'acute ischemia', 'acute ischaemia', 'جلطة حادة', 'انسداد حاد'],
+    workup: ['CBC', 'RFT', 'Electrolytes', 'Coagulation', 'CK', 'Lactate', 'ECG', 'Echo', 'CT angiography', 'Duplex'],
+    phases: {
+      admission: [
+        'Classify by Rutherford (I / IIa / IIb / III): sensation, motor, Doppler signals',
+        'Start unfractionated heparin bolus + infusion immediately unless contraindicated',
+        'Look for embolic source: ECG/AF, Echo (LV thrombus, valve), aneurysm',
+        'IIb (motor loss) = emergency revascularisation; IIa = urgent imaging then revascularise',
+        'Class III (irreversible): discuss primary amputation with the attending',
+        'Baseline CK, potassium, lactate and renal function before reperfusion',
+      ],
+      preop: ['Consent includes fasciotomy and possible amputation', 'Cross-match blood', 'Continue heparin until theatre'],
+      postop: [
+        'Hourly limb checks (pulses/Doppler, colour, sensation, motor) for 24 h',
+        'Watch compartments: pain on passive stretch, tense calf',
+        'Repeat CK, K⁺, creatinine 6–12 h post reperfusion; urine output > 0.5 ml/kg/h',
+        'Continue anticoagulation; plan long-term anticoagulation if embolic (AF)',
+        'Start statin + antiplatelet if atherosclerotic',
+      ],
+      discharge: ['Anticoagulation plan and INR follow-up', 'Cardiology follow-up for source', 'Duplex surveillance if bypass'],
+    },
+    complications: [
+      { name: 'Compartment syndrome', from: 0, to: 2, watch: 'Pain out of proportion, pain on passive stretch, tense compartments', action: 'Urgent four-compartment fasciotomy — inform attending' },
+      { name: 'Reperfusion injury / hyperkalaemia', from: 0, to: 1, watch: 'K⁺ rise, arrhythmia, acidosis', action: 'ECG, treat K⁺, check ABG' },
+      { name: 'Rhabdomyolysis / AKI', from: 0, to: 3, watch: 'Dark urine, CK > 5000, falling urine output', action: 'Aggressive IV fluids, target UO 1–2 ml/kg/h, monitor creatinine' },
+      { name: 'Re-thrombosis', from: 0, to: 7, watch: 'Loss of pulse/Doppler signal, cold limb', action: 'Urgent re-exploration / imaging' },
+      { name: 'Bleeding / haematoma', from: 0, to: 2, watch: 'Wound swelling, Hb drop on heparin', action: 'Check aPTT, consider re-exploration' },
+    ],
+    redflags: ['Motor deficit or anaesthesia = threatened limb (IIb) → theatre', 'Fixed mottling + rigid muscles = irreversible (III)'],
+    refs: ['esvs_ali', 'rutherford'],
+  },
+  {
+    key: 'clti', group: 'vascular', name: 'Chronic limb-threatening ischaemia / PAD', ar: 'نقص التروية المزمن المهدد للطرف',
+    keywords: ['clti', 'cli', 'pad', 'claudication', 'rest pain', 'gangrene', 'critical limb', 'peripheral arterial', 'غنغرينا'],
+    workup: ['CBC', 'RFT', 'HbA1c', 'Lipid profile', 'Coagulation', 'ECG', 'ABI', 'Duplex', 'CT angiography', 'Echo'],
+    phases: {
+      admission: [
+        'Stage with WIfI (Wound, Ischaemia, foot Infection) and record ABI/TBI',
+        'Anatomic staging with GLASS on imaging to choose endo vs bypass',
+        'Map great saphenous vein by duplex if bypass considered',
+        'Best medical therapy: statin (high intensity), antiplatelet, BP & glucose control, smoking cessation',
+        'Treat infection first if wet gangrene/abscess (drain/debride)',
+      ],
+      preop: [
+        'Cardiac risk assessment (RCRI/functional capacity); ECG ± Echo',
+        'Pre-contrast: hydrate, hold metformin 48 h if eGFR < 30–45, check creatinine',
+        'Clarify antiplatelet plan with attending (usually continue aspirin)',
+      ],
+      postop: [
+        'Graft/pulse checks 4-hourly first 24 h',
+        'Wound inspection for haematoma/lymphocele/infection',
+        'Mobilise early; elevate leg for reperfusion oedema',
+        'Post-endo: puncture site check, creatinine 24–48 h after contrast',
+      ],
+      discharge: ['Duplex graft surveillance (1, 3, 6, 12 months)', 'Wound clinic + offloading', 'Continue statin & antiplatelet'],
+    },
+    complications: [
+      { name: 'Early graft/stent thrombosis', from: 0, to: 30, watch: 'Loss of graft pulse, recurrent rest pain', action: 'Urgent duplex and return to theatre' },
+      { name: 'Wound infection / lymphocele', from: 3, to: 30, watch: 'Groin erythema, discharge, swelling', action: 'Swab, antibiotics, consider drainage' },
+      { name: 'Contrast-induced AKI', from: 1, to: 3, watch: 'Creatinine rise ≥ 0.3 mg/dl within 48 h', action: 'Fluids, stop nephrotoxins' },
+      { name: 'Access-site haematoma / pseudoaneurysm', from: 0, to: 7, watch: 'Pulsatile groin swelling, bruit', action: 'Duplex; compression or thrombin injection' },
+      { name: 'Myocardial event', from: 0, to: 3, watch: 'Chest pain, troponin rise, new ECG changes', action: 'ECG + troponin, cardiology' },
+    ],
+    redflags: ['Rest pain or tissue loss + ABI < 0.4 / ankle pressure < 50 mmHg', 'Spreading infection with ischaemia → urgent debridement'],
+    refs: ['gvg_clti', 'rutherford', 'esc_periop'],
+  },
+  {
+    key: 'dfi', group: 'vascular', name: 'Diabetic foot infection', ar: 'التهاب القدم السكرية',
+    keywords: ['diabetic foot', 'dfi', 'foot ulcer', 'osteomyelitis', 'قدم سكري', 'قدم سكرية'],
+    workup: ['CBC', 'CRP', 'ESR', 'RFT', 'HbA1c', 'Blood glucose', 'Culture', 'X-ray foot', 'ABI', 'Duplex', 'MRI foot'],
+    phases: {
+      admission: [
+        'Grade infection (IDSA/IWGDF mild/moderate/severe) and check for SIRS',
+        'Deep tissue culture before antibiotics when possible; then empirical IV antibiotics',
+        'X-ray for gas, foreign body, osteomyelitis; probe-to-bone test',
+        'Assess perfusion (pulses, ABI/TBI) — ischaemia changes the plan',
+        'Glycaemic control (sliding scale/basal-bolus), target 140–180 mg/dl',
+        'Urgent surgical drainage/debridement for abscess, gas or necrotising infection',
+      ],
+      preop: ['Correct glucose and potassium', 'Consent for debridement ± minor amputation'],
+      postop: ['Daily wound review and dressing', 'Narrow antibiotics by culture', 'Offloading; plan revascularisation if ischaemic'],
+      discharge: ['Antibiotic duration plan (soft tissue 1–2 w; osteomyelitis ~6 w or shorter after resection)', 'Diabetic foot clinic', 'Offloading footwear'],
+    },
+    complications: [
+      { name: 'Spreading infection / sepsis', from: 0, to: 10, watch: 'Fever, rising WBC/CRP, ascending cellulitis', action: 'Re-explore, broaden antibiotics, blood cultures' },
+      { name: 'Hyperglycaemia / DKA', from: 0, to: 7, watch: 'Glucose > 300, ketones, acidosis', action: 'Insulin infusion protocol' },
+      { name: 'Stump/wound necrosis', from: 3, to: 21, watch: 'Dusky edges, non-healing', action: 'Reassess perfusion, consider revascularisation' },
+    ],
+    redflags: ['Crepitus/gas on X-ray = necrotising infection → theatre', 'Infection + absent pulses = consider urgent revascularisation'],
+    refs: ['iwgdf', 'gvg_clti', 'rutherford'],
+  },
+  {
+    key: 'aaa_elective', group: 'vascular', name: 'Abdominal aortic aneurysm (elective)', ar: 'تمدد الأبهر البطني (بارد)',
+    keywords: ['aaa', 'aortic aneurysm', 'evar', 'aneurysm', 'تمدد الابهر', 'أم الدم'],
+    workup: ['CBC', 'RFT', 'Coagulation', 'Group & screen', 'ECG', 'Echo', 'CT angiography', 'Spirometry'],
+    phases: {
+      admission: [
+        'Repair threshold (ESVS 2024): ≥ 5.5 cm men, ≥ 5.0 cm women, measured on ultrasound; rapid growth ≥ 1 cm/year — confirm growth before repair; symptomatic → urgent',
+        'CTA (only once threshold met) with thin cuts: neck length/angle/diameter, iliacs, access vessels → EVAR preferred if suitable anatomy and reasonable life expectancy; open for long life expectancy',
+        'Cardiopulmonary assessment and optimisation',
+        'Statin, antiplatelet, BP control, smoking cessation',
+      ],
+      preop: ['Cross-match 4 units (open) / group & save (EVAR)', 'Pre-contrast renal protection', 'ICU/HDU bed booked for open repair', 'Cell saver if available'],
+      postop: [
+        'Hourly urine output, lactate, abdominal assessment',
+        'Check lower-limb pulses (trash foot, limb occlusion)',
+        'Open repair: watch for colonic ischaemia (bloody diarrhoea), ileus',
+        'EVAR: groin sites, creatinine, post-implant syndrome (fever, ↑CRP) is usually benign',
+      ],
+      discharge: ['EVAR: CT/duplex at 30 days for endoleak, then surveillance', 'Open: clinical follow-up; screen first-degree relatives'],
+    },
+    complications: [
+      { name: 'Colonic ischaemia', from: 0, to: 5, watch: 'Bloody diarrhoea, rising lactate, abdominal distension', action: 'Urgent sigmoidoscopy, inform attending' },
+      { name: 'Abdominal compartment syndrome', from: 0, to: 2, watch: 'Tense abdomen, ↓UO, ↑airway pressure; bladder pressure > 20 mmHg', action: 'Measure bladder pressure, decompression' },
+      { name: 'AKI', from: 0, to: 3, watch: 'Oliguria, creatinine rise', action: 'Fluids, avoid nephrotoxins, renal team' },
+      { name: 'Limb ischaemia / trash foot', from: 0, to: 2, watch: 'Cold mottled toes, lost pulses', action: 'Examine, imaging, possible embolectomy' },
+      { name: 'Endoleak / sac growth (EVAR)', from: 30, to: 9999, watch: 'Sac enlargement on surveillance imaging', action: 'Classify endoleak; type I/III need treatment' },
+      { name: 'Cardiac event', from: 0, to: 3, watch: 'Troponin rise, arrhythmia', action: 'ECG, cardiology' },
+    ],
+    redflags: ['Abdominal/back pain + known AAA = rupture until proven otherwise'],
+    refs: ['esvs_aaa', 'svs_aaa', 'rutherford'],
+  },
+  {
+    key: 'raaa', group: 'vascular', name: 'Ruptured AAA', ar: 'تمزق أم الدم الأبهرية',
+    keywords: ['ruptured aaa', 'raaa', 'rupture', 'تمزق'],
+    workup: ['CBC', 'Cross-match', 'Coagulation', 'RFT', 'Lactate', 'ABG', 'CT angiography'],
+    phases: {
+      admission: [
+        'Activate massive transfusion; 2 large-bore cannulas; cross-match 6–10 units',
+        'Permissive hypotension (SBP 70–90 mmHg if conscious) — avoid over-resuscitation',
+        'CTA only if haemodynamically allows — EVAR-first if anatomy suitable',
+        'Inform attending, anaesthesia, ICU immediately',
+      ],
+      preop: ['Prep and drape before induction (sudden collapse on induction)', 'Aortic occlusion balloon available'],
+      postop: ['Bladder pressure 4–6 hourly (abdominal compartment syndrome)', 'Lactate trend, UO, colonic ischaemia surveillance', 'Correct coagulopathy and hypothermia'],
+      discharge: ['Endoleak surveillance if EVAR'],
+    },
+    complications: [
+      { name: 'Abdominal compartment syndrome', from: 0, to: 2, watch: 'Bladder pressure > 20 mmHg with organ dysfunction', action: 'Decompressive laparotomy' },
+      { name: 'Colonic ischaemia', from: 0, to: 5, watch: 'Bloody stool, lactate', action: 'Sigmoidoscopy' },
+      { name: 'Multi-organ failure / AKI', from: 0, to: 7, watch: 'Oliguria, rising creatinine', action: 'ICU, renal replacement if needed' },
+      { name: 'Coagulopathy / bleeding', from: 0, to: 1, watch: 'Oozing, INR/aPTT up, Hb drop', action: 'Blood products ratio 1:1:1, TXA per protocol' },
+    ],
+    redflags: ['Haemodynamic collapse → straight to theatre without CT'],
+    refs: ['esvs_aaa', 'rutherford'],
+  },
+  {
+    key: 'carotid', group: 'vascular', name: 'Carotid artery stenosis', ar: 'تضيّق الشريان السباتي',
+    keywords: ['carotid', 'cea', 'endarterectomy', 'tia', 'stroke', 'سباتي'],
+    workup: ['CBC', 'RFT', 'Lipid profile', 'HbA1c', 'ECG', 'Duplex', 'CT angiography', 'CT brain'],
+    phases: {
+      admission: [
+        'Symptomatic 50–99%: CEA ideally within 14 days of TIA/minor stroke',
+        'Asymptomatic 60–99%: consider only with high-risk features and low surgical risk',
+        'Start aspirin + clopidogrel / high-intensity statin per neurology/vascular plan',
+        'Document baseline neuro exam (NIHSS) and cranial nerves',
+      ],
+      preop: ['Continue antiplatelet (do not stop aspirin)', 'BP control', 'Discuss shunt/patch strategy with attending'],
+      postop: [
+        'Hourly neuro obs for 24 h',
+        'Strict BP control (avoid SBP > 160 — hyperperfusion)',
+        'Neck haematoma watch — airway risk',
+        'Cranial nerve exam (hypoglossal, marginal mandibular, recurrent laryngeal)',
+      ],
+      discharge: ['Duplex at 6 weeks–3 months', 'Lifelong antiplatelet + statin'],
+    },
+    complications: [
+      { name: 'Neck haematoma', from: 0, to: 1, watch: 'Neck swelling, stridor, dysphagia', action: 'Airway first — open wound at bedside if compromised, return to theatre' },
+      { name: 'Perioperative stroke', from: 0, to: 2, watch: 'New neuro deficit', action: 'Immediate duplex/CT; return to theatre if occlusion' },
+      { name: 'Hyperperfusion syndrome', from: 1, to: 7, watch: 'Ipsilateral headache, seizures, high BP', action: 'Strict BP control, CT brain' },
+      { name: 'Cranial nerve injury', from: 0, to: 3, watch: 'Tongue deviation, hoarseness, drooling', action: 'Document, ENT if persistent' },
+    ],
+    redflags: ['Stridor after CEA = airway emergency'],
+    refs: ['esvs_carotid', 'rutherford'],
+  },
+  {
+    key: 'tbad', group: 'vascular', name: 'Aortic dissection (type B) / acute aortic syndrome', ar: 'تسليخ الأبهر',
+    keywords: ['dissection', 'tbad', 'type b', 'type a', 'aortic syndrome', 'imh', 'tevar', 'تسليخ'],
+    workup: ['CBC', 'RFT', 'Lactate', 'CK', 'Troponin', 'D-dimer', 'ECG', 'CT angiography', 'Echo'],
+    phases: {
+      admission: [
+        'Exclude type A (ascending) — that goes to cardiac surgery emergently',
+        'Anti-impulse therapy: IV beta-blocker first, target HR < 60 and SBP 100–120 mmHg',
+        'Adequate analgesia; arterial line; ICU/HDU',
+        'Look for malperfusion: limbs, bowel (lactate, pain), kidneys (creatinine), spinal cord',
+        'Complicated (rupture, malperfusion, refractory pain/HTN) → TEVAR',
+      ],
+      preop: ['CSF drain discussion for extensive coverage (spinal cord protection)', 'Left subclavian revascularisation planning'],
+      postop: ['Neuro checks of lower limbs (paraplegia)', 'MAP target ≥ 80–90 mmHg if spinal cord risk', 'Renal function and limb pulses'],
+      discharge: ['Oral antihypertensives with strict targets', 'CTA at 1, 6, 12 months then yearly'],
+    },
+    complications: [
+      { name: 'Malperfusion (mesenteric/renal/limb)', from: 0, to: 7, watch: 'Abdominal pain, ↑lactate, ↑creatinine, cold limb', action: 'Urgent CTA, inform attending' },
+      { name: 'Spinal cord ischaemia', from: 0, to: 3, watch: 'Leg weakness/numbness', action: 'Raise MAP, CSF drainage' },
+      { name: 'Rupture / aneurysmal degeneration', from: 0, to: 9999, watch: 'Pain, hypotension, false lumen growth', action: 'Emergency CTA' },
+      { name: 'Retrograde type A (post TEVAR)', from: 0, to: 30, watch: 'Chest pain, new AR, tamponade', action: 'Echo/CTA, cardiac surgery' },
+    ],
+    redflags: ['Refractory pain or hypertension despite therapy = complicated dissection'],
+    refs: ['esvs_thoracic', 'esc_aorta', 'kirklin'],
+  },
+  {
+    key: 'dvt', group: 'vascular', name: 'Deep vein thrombosis / PE risk', ar: 'خثار الأوردة العميقة',
+    keywords: ['dvt', 'deep vein', 'thrombosis', 'pe', 'pulmonary embol', 'جلطة وريدية'],
+    workup: ['CBC', 'RFT', 'Coagulation', 'D-dimer', 'Duplex', 'CT pulmonary angiography'],
+    phases: {
+      admission: [
+        'Confirm with compression duplex; Wells score',
+        'Start anticoagulation (LMWH/DOAC) if no contraindication; adjust to renal function',
+        'Iliofemoral DVT with phlegmasia → consider catheter-directed thrombolysis/thrombectomy',
+        'Screen for provoking factors; cancer screen if unprovoked (age-appropriate)',
+      ],
+      preop: [],
+      postop: [],
+      discharge: ['Duration: 3 months provoked; consider extended if unprovoked', 'Compression stockings for symptoms', 'Follow-up duplex if extensive'],
+    },
+    complications: [
+      { name: 'Pulmonary embolism', from: 0, to: 30, watch: 'Dyspnoea, tachycardia, chest pain, desaturation', action: 'CTPA, assess RV, escalate' },
+      { name: 'Phlegmasia cerulea dolens', from: 0, to: 3, watch: 'Massive swelling, cyanosis, pain', action: 'Emergency thrombus removal' },
+      { name: 'Bleeding on anticoagulation', from: 0, to: 90, watch: 'Hb drop, melena, haematuria', action: 'Hold, reverse if severe' },
+    ],
+    redflags: ['Phlegmasia = limb and life threat'],
+    refs: ['esvs_vte'],
+  },
+  {
+    key: 'varicose', group: 'vascular', name: 'Varicose veins / chronic venous disease', ar: 'دوالي الساقين',
+    keywords: ['varicose', 'cvi', 'venous ulcer', 'evla', 'rfa', 'دوالي'],
+    workup: ['CBC', 'Coagulation', 'Duplex'],
+    phases: {
+      admission: ['CEAP classification', 'Venous duplex: reflux > 0.5 s in GSV/SSV, deep system patency', 'Compression for venous ulcers'],
+      preop: ['Mark veins standing', 'VTE risk assessment and prophylaxis plan'],
+      postop: ['Early ambulation', 'Compression 1–2 weeks', 'Check for EHIT on early duplex if ablation'],
+      discharge: ['Duplex at 1–2 weeks after thermal ablation (EHIT)'],
+    },
+    complications: [
+      { name: 'Post-op DVT / EHIT', from: 1, to: 14, watch: 'Calf swelling and pain', action: 'Duplex' },
+      { name: 'Saphenous nerve injury', from: 0, to: 14, watch: 'Medial leg numbness', action: 'Document; usually resolves' },
+      { name: 'Wound haematoma / infection', from: 0, to: 10, watch: 'Swelling, erythema', action: 'Review wound' },
+    ],
+    redflags: [],
+    refs: ['esvs_cvd'],
+  },
+  {
+    key: 'avf', group: 'vascular', name: 'Haemodialysis vascular access (AVF/AVG)', ar: 'ناسور الغسيل الكلوي',
+    keywords: ['avf', 'av fistula', 'avg', 'dialysis access', 'fistula', 'ناسور', 'فستلة'],
+    workup: ['CBC', 'RFT', 'Electrolytes', 'Coagulation', 'Duplex vein mapping'],
+    phases: {
+      admission: ['Vein mapping: cephalic ≥ 2–2.5 mm, artery ≥ 2 mm', 'Distal first (radiocephalic) in non-dominant arm', 'Protect the arm: no cannulation/BP on access arm'],
+      preop: ['Check K⁺ before theatre (dialysis the day before if high)', 'Coordinate with nephrology on dialysis timing'],
+      postop: ['Check thrill/bruit every shift', 'Hand perfusion check (steal)', 'Arm elevation; no tight dressings'],
+      discharge: ['Maturation check at 4–6 weeks (rule of 6s)', 'Hand exercises'],
+    },
+    complications: [
+      { name: 'Early thrombosis', from: 0, to: 14, watch: 'Loss of thrill/bruit', action: 'Urgent duplex, thrombectomy/revision' },
+      { name: 'Steal syndrome', from: 0, to: 30, watch: 'Cold painful hand, weakness, numbness', action: 'Urgent review — possible DRIL/banding' },
+      { name: 'Hyperkalaemia', from: 0, to: 2, watch: 'K⁺ > 6', action: 'ECG, treat, nephrology for dialysis' },
+      { name: 'Haematoma/bleeding', from: 0, to: 2, watch: 'Swelling at anastomosis', action: 'Pressure, explore if expanding' },
+    ],
+    redflags: ['Ischaemic hand after access = steal → act same day'],
+    refs: ['esvs_access'],
+  },
+  {
+    key: 'vtrauma', group: 'vascular', name: 'Vascular trauma (limb/neck)', ar: 'إصابات الأوعية الدموية',
+    keywords: ['vascular trauma', 'vascular injury', 'gunshot', 'stab', 'shrapnel', 'إصابة وعائية', 'طلق ناري', 'شظية'],
+    workup: ['CBC', 'Cross-match', 'Coagulation', 'RFT', 'Lactate', 'ABI', 'CT angiography', 'X-ray'],
+    phases: {
+      admission: [
+        'ATLS 11 xABCDE: exsanguinating haemorrhage control first (direct pressure / tourniquet / haemostatic packing)',
+        'Hard signs (pulsatile bleed, expanding haematoma, absent pulses, bruit/thrill) → theatre',
+        'Soft signs → ABI (< 0.9 abnormal) and CTA',
+        'Tetanus and antibiotics for open wounds; document neuro status',
+        'Combined bone + vessel injury: temporary shunt then fixation then definitive repair',
+      ],
+      preop: ['Prep contralateral leg for vein harvest', 'Consent for fasciotomy'],
+      postop: ['Hourly distal perfusion checks', 'Compartment checks — low threshold for fasciotomy', 'CK, K⁺ and renal function'],
+      discharge: ['Duplex follow-up of repair'],
+    },
+    complications: [
+      { name: 'Compartment syndrome', from: 0, to: 2, watch: 'Pain on passive stretch, tense compartments', action: 'Fasciotomy' },
+      { name: 'Repair thrombosis', from: 0, to: 7, watch: 'Pulse loss', action: 'Re-explore' },
+      { name: 'Wound infection / anastomotic blowout', from: 3, to: 21, watch: 'Sepsis, sentinel bleed', action: 'Urgent exploration' },
+    ],
+    redflags: ['Sentinel bleed from infected wound = impending blowout'],
+    refs: ['esvs_trauma', 'atls', 'rutherford'],
+  },
+  {
+    key: 'ami', group: 'vascular', name: 'Acute mesenteric ischaemia', ar: 'نقص التروية المساريقي الحاد',
+    keywords: ['mesenteric', 'ami', 'bowel ischemia', 'sma', 'مساريقي'],
+    workup: ['CBC', 'Lactate', 'ABG', 'RFT', 'Coagulation', 'ECG', 'CT angiography'],
+    phases: {
+      admission: ['Pain out of proportion; normal lactate does not exclude', 'Immediate CTA (arterial + venous phase)', 'Heparin, fluids, broad-spectrum antibiotics', 'Joint decision vascular + general surgery'],
+      preop: ['Plan revascularisation first then bowel assessment', 'Second-look laparotomy 24–48 h'],
+      postop: ['Lactate trend', 'Second look', 'Continue anticoagulation'],
+      discharge: [],
+    },
+    complications: [
+      { name: 'Ongoing bowel necrosis', from: 0, to: 2, watch: 'Rising lactate, sepsis', action: 'Second-look laparotomy' },
+      { name: 'Short bowel / reperfusion', from: 0, to: 7, watch: 'High output, acidosis', action: 'ICU, nutrition team' },
+    ],
+    redflags: ['AF + severe abdominal pain with soft abdomen = think mesenteric embolus'],
+    refs: ['esvs_mesenteric', 'rutherford'],
+  },
+  {
+    key: 'pseudoaneurysm', group: 'vascular', name: 'Femoral pseudoaneurysm (post-catheter)', ar: 'أم دم كاذبة بعد القسطرة',
+    keywords: ['pseudoaneurysm', 'false aneurysm', 'post cath', 'أم دم كاذبة'],
+    workup: ['CBC', 'Coagulation', 'Duplex'],
+    phases: {
+      admission: ['Duplex: size, neck, flow', '< 2 cm asymptomatic may close spontaneously — repeat duplex', 'Larger: ultrasound-guided thrombin injection or compression', 'Surgery if infected, expanding, skin necrosis, or failed thrombin'],
+      preop: [], postop: ['Check distal pulses after thrombin injection'], discharge: ['Repeat duplex'],
+    },
+    complications: [
+      { name: 'Rupture', from: 0, to: 14, watch: 'Rapid swelling, Hb drop', action: 'Compression and theatre' },
+      { name: 'Distal embolisation (thrombin)', from: 0, to: 1, watch: 'Cold foot', action: 'Imaging, embolectomy' },
+    ],
+    redflags: [], refs: ['rutherford'],
+  },
+
+  // ───────────── الصدر ─────────────
+  {
+    key: 'ptx', group: 'thoracic', name: 'Pneumothorax', ar: 'الريح الصدرية',
+    keywords: ['pneumothorax', 'ptx', 'chest tube', 'icd', 'ريح صدرية'],
+    workup: ['Chest X-ray', 'CT chest', 'ABG', 'CBC'],
+    phases: {
+      admission: [
+        'Tension = needle/finger decompression then chest drain — no X-ray first',
+        'Primary spontaneous, minimally symptomatic: conservative or ambulatory device (BTS 2023)',
+        'Symptomatic / secondary: aspiration or small-bore drain',
+        'Oxygen; analgesia; document drain size, site, swing and bubbling',
+      ],
+      preop: ['Surgery (VATS bullectomy + pleurodesis) for persistent air leak > 3–5 days, second episode, bilateral, high-risk occupations'],
+      postop: ['Daily CXR while drain in', 'Record air leak and drainage', 'Remove drain when lung up and no leak'],
+      discharge: ['No flying until resolved on CXR (~1 week)', 'Stop smoking', 'Avoid diving permanently unless pleurectomy'],
+    },
+    complications: [
+      { name: 'Persistent air leak', from: 3, to: 14, watch: 'Ongoing bubbling > 3–5 days', action: 'Thoracic opinion for VATS' },
+      { name: 'Re-expansion pulmonary oedema', from: 0, to: 1, watch: 'Cough, desaturation after drain', action: 'Clamp drain, O₂, supportive' },
+      { name: 'Surgical emphysema / drain malposition', from: 0, to: 3, watch: 'Crepitus, no swing', action: 'CXR, reposition' },
+      { name: 'Drain site infection / empyema', from: 3, to: 21, watch: 'Fever, purulent drainage', action: 'Culture, antibiotics' },
+    ],
+    redflags: ['Tracheal deviation + hypotension = tension pneumothorax'],
+    refs: ['bts_pleural', 'shields'],
+  },
+  {
+    key: 'chest_trauma', group: 'thoracic', name: 'Chest trauma / haemothorax', ar: 'رضوض الصدر والنزف الصدري',
+    keywords: ['hemothorax', 'haemothorax', 'chest trauma', 'chest injury', 'stab chest', 'نزف صدري', 'اصابة صدر'],
+    workup: ['CBC', 'Cross-match', 'Coagulation', 'ABG', 'Chest X-ray', 'CT chest', 'eFAST', 'ECG'],
+    phases: {
+      admission: [
+        'ATLS 11 (xABCDE): control exsanguinating haemorrhage first, then airway, tension PTX, massive haemothorax, open PTX, flail, tamponade',
+        'Large-bore chest drain (28–32 Fr) for haemothorax; send blood for Hb',
+        'Thoracotomy: initial drainage > 1500 ml, or > 200 ml/h for 2–4 h, or haemodynamic instability',
+        'Retained haemothorax: early VATS within 3–7 days',
+      ],
+      preop: ['Cross-match, notify anaesthesia', 'Double-lumen tube if VATS'],
+      postop: ['Hourly drain output first 6 h', 'Physio and incentive spirometry', 'Analgesia (regional block)'],
+      discharge: ['CXR follow-up'],
+    },
+    complications: [
+      { name: 'Ongoing bleeding', from: 0, to: 1, watch: 'Drain > 200 ml/h, Hb drop, hypotension', action: 'Return to theatre — inform attending' },
+      { name: 'Retained haemothorax / empyema', from: 3, to: 21, watch: 'Persistent opacity, fever', action: 'CT, early VATS' },
+      { name: 'Pneumonia / ARDS', from: 1, to: 7, watch: 'Fever, desaturation, infiltrates', action: 'Cultures, antibiotics, chest physio' },
+    ],
+    redflags: ['Beck triad (hypotension, raised JVP, muffled sounds) = tamponade'],
+    refs: ['atls', 'east_rib', 'shields'],
+  },
+  {
+    key: 'rib_fx', group: 'thoracic', name: 'Rib fractures / flail chest', ar: 'كسور الأضلاع',
+    keywords: ['rib fracture', 'flail', 'كسر ضلع', 'كسور اضلاع'],
+    workup: ['Chest X-ray', 'CT chest', 'ABG', 'CBC'],
+    phases: {
+      admission: [
+        'Risk: age > 65, ≥ 3 ribs, flail, poor reserve → HDU',
+        'Multimodal analgesia; early regional block (erector spinae / epidural / paravertebral)',
+        'Incentive spirometry, chest physiotherapy',
+        'Consider surgical stabilisation (SSRF) for flail chest or severe displacement',
+      ],
+      preop: [], postop: ['Analgesia review every shift', 'Spirometry targets'], discharge: ['Oral analgesia plan', 'Return precautions for dyspnoea/fever'],
+    },
+    complications: [
+      { name: 'Pneumonia', from: 2, to: 10, watch: 'Fever, sputum, falling SpO₂', action: 'Cultures, antibiotics, physio' },
+      { name: 'Delayed haemo/pneumothorax', from: 0, to: 5, watch: 'New dyspnoea', action: 'CXR' },
+      { name: 'Respiratory failure', from: 0, to: 3, watch: 'RR > 30, rising CO₂', action: 'Escalate to ICU' },
+    ],
+    redflags: [], refs: ['east_rib', 'atls'],
+  },
+  {
+    key: 'empyema', group: 'thoracic', name: 'Empyema / complicated parapneumonic effusion', ar: 'تقيّح الجنبة',
+    keywords: ['empyema', 'parapneumonic', 'pleural infection', 'تقيح'],
+    workup: ['CBC', 'CRP', 'RFT', 'Albumin', 'Pleural fluid analysis', 'Culture', 'Chest X-ray', 'CT chest', 'Ultrasound chest'],
+    phases: {
+      admission: [
+        'Pleural fluid: pH < 7.2, glucose < 72 mg/dl, pus or positive Gram stain → drain',
+        'Ultrasound-guided small-bore drain + flushes',
+        'Antibiotics covering anaerobes for ≥ 3 weeks total',
+        'Calculate RAPID score; nutrition',
+        'Intrapleural tPA/DNase if poor drainage (MIST-2)',
+      ],
+      preop: ['VATS decortication if failing medical therapy at 5–7 days'],
+      postop: ['Drain output and CRP trend', 'Physio'],
+      discharge: ['Complete antibiotics', 'CXR at 6–8 weeks'],
+    },
+    complications: [
+      { name: 'Treatment failure / trapped lung', from: 5, to: 21, watch: 'Persistent fever, CRP not falling', action: 'CT, thoracic surgery for decortication' },
+      { name: 'Sepsis', from: 0, to: 7, watch: 'Hypotension, rising lactate', action: 'Sepsis bundle' },
+      { name: 'Bronchopleural fistula', from: 0, to: 30, watch: 'Air leak, expectorating pleural fluid', action: 'Bronchoscopy, surgical opinion' },
+    ],
+    redflags: [], refs: ['bts_pleural', 'shields'],
+  },
+  {
+    key: 'lung_resection', group: 'thoracic', name: 'Lung resection (lobectomy/segmentectomy) — lung cancer', ar: 'استئصال الرئة',
+    keywords: ['lobectomy', 'lung cancer', 'nsclc', 'pneumonectomy', 'segmentectomy', 'lung mass', 'كتلة رئة', 'سرطان رئة'],
+    workup: ['CBC', 'RFT', 'LFT', 'Coagulation', 'Spirometry', 'DLCO', 'ECG', 'Echo', 'CT chest', 'PET-CT', 'Bronchoscopy', 'Biopsy'],
+    phases: {
+      admission: [
+        'Stage (TNM) with PET-CT ± EBUS mediastinal staging; MDT decision',
+        'Fitness: ppoFEV1 and ppoDLCO; if either < 60% → stair climb / CPET',
+        'Cardiac risk (ThRCRI); smoking cessation; prehabilitation',
+      ],
+      preop: ['Cross-match', 'Epidural/paravertebral plan', 'VTE prophylaxis', 'Stop anticoagulants/antiplatelets per protocol'],
+      postop: [
+        'ERAS: early mobilisation, physio, incentive spirometry',
+        'Daily CXR, air leak and drainage record',
+        'Remove drain when no air leak and output < 300–450 ml/24 h',
+        'Fluid restriction especially after pneumonectomy',
+      ],
+      discharge: ['Histopathology & MDT for adjuvant therapy', 'CT surveillance'],
+    },
+    complications: [
+      { name: 'Prolonged air leak', from: 3, to: 14, watch: 'Leak > 5 days', action: 'Digital drainage, Heimlich valve, consider intervention' },
+      { name: 'Atrial fibrillation', from: 1, to: 5, watch: 'Irregular pulse, palpitations', action: 'ECG, rate control, check K⁺/Mg²⁺' },
+      { name: 'Pneumonia / sputum retention', from: 1, to: 7, watch: 'Fever, desaturation', action: 'Physio, bronchoscopy, antibiotics' },
+      { name: 'Bronchopleural fistula', from: 7, to: 30, watch: 'New air leak, fever, purulent sputum', action: 'Bronchoscopy, CT' },
+      { name: 'Post-pneumonectomy pulmonary oedema', from: 0, to: 3, watch: 'Desaturation, infiltrates', action: 'Fluid restriction, ICU' },
+      { name: 'Haemorrhage', from: 0, to: 1, watch: 'Drain > 200 ml/h, bloody', action: 'Return to theatre' },
+    ],
+    redflags: ['Mediastinal shift after pneumonectomy'],
+    refs: ['nccn_lung', 'shields', 'esc_periop'],
+  },
+  {
+    key: 'pleural_effusion', group: 'thoracic', name: 'Pleural effusion (malignant/recurrent)', ar: 'الانصباب الجنبي',
+    keywords: ['pleural effusion', 'malignant effusion', 'pleurodesis', 'ipc', 'انصباب'],
+    workup: ['Chest X-ray', 'Ultrasound chest', 'Pleural fluid analysis', 'Cytology', 'CT chest', 'CBC', 'Albumin', 'LDH'],
+    phases: {
+      admission: ['Light’s criteria (protein, LDH)', 'Therapeutic aspiration — max ~1.5 L at once', 'Recurrent malignant: talc pleurodesis or indwelling pleural catheter (IPC)'],
+      preop: ['Thoracoscopy for diagnosis + talc poudrage'], postop: ['Drain until < 150 ml/day before pleurodesis'], discharge: ['IPC drainage plan'],
+    },
+    complications: [
+      { name: 'Re-expansion pulmonary oedema', from: 0, to: 1, watch: 'Cough, chest tightness during drainage', action: 'Stop drainage' },
+      { name: 'Infection of IPC', from: 3, to: 60, watch: 'Fever, cloudy fluid', action: 'Culture, antibiotics' },
+    ],
+    redflags: [], refs: ['bts_pleural', 'shields'],
+  },
+  // ───────────── إضافات 1.3 ─────────────
+  {
+    key: 'hydatid_lung', group: 'thoracic', name: 'Pulmonary hydatid cyst', ar: 'الكيس العداري بالرئة',
+    keywords: ['hydatid', 'echinococc', 'cyst lung', 'عداري', 'اكياس مائية', 'كيس مائي'],
+    workup: ['CBC', 'LFT', 'Chest X-ray', 'CT chest', 'Ultrasound', 'ECG'],
+    phases: {
+      admission: ['CT chest + abdominal ultrasound/CT to exclude liver cysts', 'Classify intact vs ruptured/infected cyst', 'Start albendazole peri-operatively per local protocol (not alone for large lung cysts)', 'Bronchoscopy if ruptured with suspected membrane in bronchus'],
+      preop: ['Double-lumen tube to protect the other lung', 'Scolicidal agent ready (hypertonic saline); have adrenaline/hydrocortisone for anaphylaxis', 'Plan: cystotomy, closure of bronchial openings, capitonnage (lung-sparing)'],
+      postop: ['Air leak and drain output record', 'Physio and incentive spirometry', 'Continue albendazole course; LFT and CBC monitoring'],
+      discharge: ['Imaging follow-up for recurrence', 'Screen household/occupational contacts if indicated'],
+    },
+    complications: [
+      { name: 'Anaphylaxis (cyst spillage)', from: 0, to: 0, watch: 'Intra-op hypotension, bronchospasm, rash', action: 'Adrenaline, fluids, steroids' },
+      { name: 'Prolonged air leak / BPF', from: 2, to: 14, watch: 'Persistent bubbling', action: 'Check bronchial closure; consider re-operation' },
+      { name: 'Empyema / residual cavity infection', from: 3, to: 30, watch: 'Fever, purulent drainage', action: 'Culture, antibiotics, drainage' },
+      { name: 'Albendazole hepatotoxicity / neutropenia', from: 7, to: 90, watch: 'ALT rise, low WBC', action: 'Hold drug, repeat labs' },
+    ],
+    redflags: ['Expectoration of salty fluid/membranes = rupture into bronchus'],
+    refs: ['shields', 'sabiston'],
+  },
+  {
+    key: 'hyperhidrosis', group: 'thoracic', name: 'Primary hyperhidrosis — thoracoscopic sympathectomy (ETS)', ar: 'فرط التعرق — قطع العصب الودي بالمنظار',
+    keywords: ['hyperhidrosis', 'sympathectomy', 'ets', 'تعرق', 'فرط التعرق'],
+    workup: ['CBC', 'Chest X-ray', 'ECG'],
+    phases: {
+      admission: ['Confirm primary focal hyperhidrosis and failure of conservative therapy', 'Counsel about compensatory sweating (common, can be severe)', 'Check for secondary causes (thyroid, medications)'],
+      preop: ['Level plan with attending (commonly R3 ± R4 for palmar)', 'Consent: compensatory sweating, Horner syndrome, pneumothorax'],
+      postop: ['CXR for residual pneumothorax', 'Check hands warm/dry, pupils (Horner)', 'Usually day-case / next-day discharge'],
+      discharge: ['Review compensatory sweating at follow-up'],
+    },
+    complications: [
+      { name: 'Pneumothorax', from: 0, to: 2, watch: 'Dyspnoea, reduced air entry', action: 'CXR, aspiration/drain' },
+      { name: 'Horner syndrome', from: 0, to: 7, watch: 'Ptosis, miosis', action: 'Document, reassure/refer' },
+      { name: 'Haemothorax', from: 0, to: 1, watch: 'Hypotension, opacity', action: 'CXR, drain' },
+    ],
+    redflags: [],
+    refs: ['shields'],
+  },
+  {
+    key: 'hemoptysis', group: 'thoracic', name: 'Massive haemoptysis', ar: 'نفث الدم الغزير',
+    keywords: ['hemoptysis', 'haemoptysis', 'massive hemoptysis', 'نفث دم', 'نزف رئوي'],
+    workup: ['CBC', 'Coagulation', 'Cross-match', 'ABG', 'Chest X-ray', 'CT angiography', 'Bronchoscopy'],
+    phases: {
+      admission: ['Airway first: bleeding side down, high-flow O₂, early intubation (large ETT) if compromised', 'Correct coagulopathy; tranexamic acid may be considered', 'CT angiography to localise; bronchial artery embolisation is first-line definitive control', 'Rigid/flexible bronchoscopy to localise and tamponade; consider lung isolation'],
+      preop: ['Surgery if embolisation fails/unavailable or for localised disease (e.g. aspergilloma, trauma)'],
+      postop: ['ICU monitoring, recurrence watch', 'Treat underlying cause (TB, bronchiectasis, cancer)'],
+      discharge: ['Follow-up for underlying disease'],
+    },
+    complications: [
+      { name: 'Asphyxia', from: 0, to: 1, watch: 'Desaturation, distress', action: 'Intubate, isolate lung' },
+      { name: 'Rebleeding after embolisation', from: 0, to: 30, watch: 'New haemoptysis', action: 'Repeat angiography / surgery' },
+      { name: 'Spinal cord ischaemia (embolisation)', from: 0, to: 2, watch: 'Leg weakness', action: 'Urgent neurology/imaging' },
+    ],
+    redflags: ['Patients die of asphyxia, not exsanguination — protect the airway'],
+    refs: ['shields', 'sabiston'],
+  },
+  {
+    key: 'mediastinal_mass', group: 'thoracic', name: 'Anterior mediastinal mass / thymectomy', ar: 'كتلة المنصف الأمامي واستئصال التوثة',
+    keywords: ['thymoma', 'thymectomy', 'mediastinal mass', 'myasthenia', 'منصف', 'توثة', 'وهن عضلي'],
+    workup: ['CBC', 'LFT', 'LDH', 'AFP', 'Beta hCG', 'CT chest', 'Spirometry', 'ECG', 'Echo'],
+    phases: {
+      admission: ['CT ± MRI; tumour markers (AFP, β-hCG, LDH) to exclude germ cell tumour; lymphoma work-up', 'Ask about myasthenia symptoms; anti-AChR antibodies if suspected', 'Assess airway compression (flow-volume loop, symptoms lying flat)'],
+      preop: ['Anaesthesia aware of compression (avoid paralysis loss of airway; rigid bronchoscopy available)', 'Myasthenia: optimise (pyridostigmine, IVIG/plasmapheresis if needed) before surgery'],
+      postop: ['Myasthenia: watch for crisis — monitor FVC, bulbar function', 'Drain care, pain control'],
+      discharge: ['Histology (WHO type/Masaoka) and MDT for adjuvant therapy'],
+    },
+    complications: [
+      { name: 'Myasthenic crisis', from: 0, to: 7, watch: 'Falling FVC, weak cough, dysphagia', action: 'ICU, ventilatory support, neurology' },
+      { name: 'Phrenic nerve injury', from: 0, to: 7, watch: 'Raised hemidiaphragm, dyspnoea', action: 'CXR, physio' },
+      { name: 'Airway collapse at induction', from: 0, to: 0, watch: 'Ventilation failure', action: 'Reposition, rigid bronchoscopy' },
+    ],
+    redflags: ['Orthopnoea / stridor with anterior mass = high anaesthetic risk'],
+    refs: ['shields', 'nccn_lung'],
+  },
+  {
+    key: 'oesoph_perf', group: 'thoracic', name: 'Oesophageal perforation (Boerhaave / iatrogenic)', ar: 'انثقاب المريء',
+    keywords: ['oesophageal perforation', 'esophageal perforation', 'boerhaave', 'انثقاب المري'],
+    workup: ['CBC', 'CRP', 'RFT', 'Lactate', 'Chest X-ray', 'CT chest', 'Contrast swallow'],
+    phases: {
+      admission: ['NPO, IV fluids, broad-spectrum antibiotics + antifungal, PPI', 'CT with oral contrast to localise and assess contamination', 'Early (< 24 h) contained → consider primary repair; options include stent / drainage', 'Drain pleural collections; nutrition plan (jejunostomy/TPN)'],
+      preop: ['Plan approach by level: cervical / right thoracotomy (upper-mid) / left thoracotomy (lower)'],
+      postop: ['Contrast study before oral feeding (around day 5–7)', 'Drain output and character'],
+      discharge: [],
+    },
+    complications: [
+      { name: 'Mediastinitis / sepsis', from: 0, to: 7, watch: 'Fever, tachycardia, rising lactate', action: 'Source control, ICU' },
+      { name: 'Repair leak', from: 3, to: 14, watch: 'Saliva/feed in drain', action: 'Contrast study, drainage/stent' },
+    ],
+    redflags: ['Vomiting → chest pain + surgical emphysema = Boerhaave'],
+    refs: ['shields', 'sabiston'],
+  },
+  {
+    key: 'tracheal_stenosis', group: 'thoracic', name: 'Post-intubation tracheal stenosis', ar: 'تضيّق الرغامى بعد التنبيب',
+    keywords: ['tracheal stenosis', 'subglottic stenosis', 'تضيق رغامي', 'تضيق القصبة'],
+    workup: ['CT chest', 'Bronchoscopy', 'Spirometry', 'CBC'],
+    phases: {
+      admission: ['Assess stridor severity; avoid sedation', 'CT with 3D reconstruction + bronchoscopy: length, location, distance from cords', 'Emergency: rigid bronchoscopy dilatation ± stent as bridge'],
+      preop: ['Resection and end-to-end anastomosis for suitable segments', 'Guardian (chin-to-chest) stitch plan'],
+      postop: ['Neck flexion maintained ~7 days', 'Watch for stridor (oedema), steroids per team', 'Bronchoscopy before discharge'],
+      discharge: [],
+    },
+    complications: [
+      { name: 'Anastomotic dehiscence', from: 2, to: 14, watch: 'Surgical emphysema, stridor', action: 'Urgent bronchoscopy, airway control' },
+      { name: 'Restenosis', from: 14, to: 9999, watch: 'Recurrent stridor', action: 'Bronchoscopy, dilatation' },
+    ],
+    redflags: ['Stridor at rest = critical airway'],
+    refs: ['shields'],
+  },
+  {
+    key: 'pericardial', group: 'thoracic', name: 'Pericardial effusion / tamponade — pericardial window', ar: 'انصباب التامور والنافذة التامورية',
+    keywords: ['pericardial effusion', 'tamponade', 'pericardial window', 'تامور'],
+    workup: ['Echo', 'ECG', 'Chest X-ray', 'CBC', 'RFT', 'Pericardial fluid analysis', 'Cytology'],
+    phases: {
+      admission: ['Echo: size, RV diastolic collapse, IVC plethora', 'Tamponade = urgent pericardiocentesis or surgical drainage', 'Avoid positive pressure/hypovolaemia before drainage'],
+      preop: ['Subxiphoid window vs VATS window depending on aetiology and need for biopsy'],
+      postop: ['Drain output; remove when < 50–100 ml/day', 'Send fluid and pericardial biopsy'],
+      discharge: ['Repeat echo'],
+    },
+    complications: [
+      { name: 'Re-accumulation', from: 3, to: 60, watch: 'Dyspnoea, raised JVP', action: 'Echo' },
+      { name: 'Arrhythmia', from: 0, to: 3, watch: 'AF', action: 'ECG, K/Mg' },
+    ],
+    redflags: ['Beck triad / pulsus paradoxus = tamponade'],
+    refs: ['shields', 'kirklin'],
+  },
+  {
+    key: 'buerger', group: 'vascular', name: "Thromboangiitis obliterans (Buerger's disease)", ar: 'مرض بيرغر',
+    keywords: ['buerger', 'thromboangiitis', 'بيرغر', 'بيرجر'],
+    workup: ['CBC', 'ESR', 'CRP', 'HbA1c', 'Lipid profile', 'ANA', 'Duplex', 'CT angiography', 'Echo'],
+    phases: {
+      admission: ['Young smoker with distal ischaemia; exclude embolic source, diabetes, autoimmune disease', 'Absolute tobacco/cannabis cessation is the only proven disease-modifier', 'Analgesia, wound care, treat infection'],
+      preop: ['Revascularisation rarely possible (distal disease); sympathectomy/prostanoids may be considered per attending', 'Limit amputation level to preserve function'],
+      postop: ['Wound review; pain control'],
+      discharge: ['Smoking cessation programme — any tobacco use predicts amputation'],
+    },
+    complications: [
+      { name: 'Progressive digital gangrene', from: 0, to: 9999, watch: 'Spreading necrosis', action: 'Debridement / minor amputation' },
+    ],
+    redflags: [],
+    refs: ['rutherford', 'esc_aorta'],
+  },
+  {
+    key: 'popliteal_aneurysm', group: 'vascular', name: 'Popliteal artery aneurysm', ar: 'أم دم الشريان المأبضي',
+    keywords: ['popliteal aneurysm', 'مأبضي'],
+    workup: ['Duplex', 'CT angiography', 'Echo', 'CBC', 'RFT', 'Coagulation'],
+    phases: {
+      admission: ['Duplex both legs + aortic scan (often bilateral, associated AAA)', 'Repair if ≥ 2 cm with thrombus, or symptomatic', 'Acute thrombosis → manage as ALI (thrombolysis to restore run-off, then bypass)'],
+      preop: ['GSV mapping', 'Medial (exclusion + bypass) vs posterior approach vs stent-graft'],
+      postop: ['Distal pulses and graft patency checks', 'Compartment watch after acute ischaemia'],
+      discharge: ['Duplex surveillance; continued sac growth may indicate persistent flow'],
+    },
+    complications: [
+      { name: 'Graft occlusion', from: 0, to: 30, watch: 'Pulse loss', action: 'Duplex, re-intervention' },
+      { name: 'Compartment syndrome', from: 0, to: 2, watch: 'Tense calf', action: 'Fasciotomy' },
+    ],
+    redflags: [],
+    refs: ['rutherford'],
+  },
+  {
+    key: 'carotid_body', group: 'vascular', name: 'Carotid body tumour (paraganglioma)', ar: 'ورم الجسم السباتي',
+    keywords: ['carotid body tumour', 'carotid body tumor', 'paraganglioma', 'ورم الجسم السباتي'],
+    workup: ['CT angiography', 'Duplex', 'CBC', 'RFT', 'ECG'],
+    phases: {
+      admission: ['Shamblin classification on imaging', 'Screen for secretory activity (plasma/urine metanephrines) and multifocality; consider genetic testing (SDH)', 'Pre-op embolisation per centre protocol for large tumours'],
+      preop: ['Vascular repair/shunt available for Shamblin III', 'Consent: cranial nerve injury, stroke'],
+      postop: ['Cranial nerve exam (X, XII, VII marginal)', 'Neuro obs, neck haematoma watch'],
+      discharge: ['Long-term follow-up (recurrence, other paragangliomas)'],
+    },
+    complications: [
+      { name: 'Cranial nerve injury', from: 0, to: 7, watch: 'Hoarseness, tongue deviation, dysphagia', action: 'Document, SLT/ENT' },
+      { name: 'Stroke', from: 0, to: 2, watch: 'New deficit', action: 'Urgent imaging' },
+      { name: 'Baroreflex failure', from: 0, to: 14, watch: 'Labile BP', action: 'BP control' },
+    ],
+    redflags: [],
+    refs: ['rutherford'],
+  },
+  {
+    key: 'tos', group: 'vascular', name: 'Thoracic outlet syndrome', ar: 'متلازمة مخرج الصدر',
+    keywords: ['thoracic outlet', 'tos', 'cervical rib', 'paget-schroetter', 'ضلع رقبي', 'مخرج الصدر'],
+    workup: ['Chest X-ray', 'Duplex', 'CT angiography', 'Nerve conduction'],
+    phases: {
+      admission: ['Classify: neurogenic / venous (effort thrombosis) / arterial', 'Venous TOS acute: anticoagulation ± catheter-directed thrombolysis, then decompression', 'Arterial TOS: look for subclavian aneurysm and distal emboli'],
+      preop: ['First rib ± cervical rib resection (transaxillary / supraclavicular)'],
+      postop: ['CXR for pneumothorax', 'Hand perfusion and neuro exam', 'Physio'],
+      discharge: [],
+    },
+    complications: [
+      { name: 'Pneumothorax', from: 0, to: 2, watch: 'Dyspnoea', action: 'CXR' },
+      { name: 'Brachial plexus / phrenic / long thoracic nerve injury', from: 0, to: 14, watch: 'Weakness, winging', action: 'Document, neurology' },
+    ],
+    redflags: [],
+    refs: ['rutherford'],
+  },
+  {
+    key: 'dialysis_catheter', group: 'vascular', name: 'Tunnelled dialysis catheter (TDC/permcath)', ar: 'قسطرة الغسيل الدائمة',
+    keywords: ['permcath', 'tunnelled catheter', 'tunneled catheter', 'tdc', 'dialysis catheter', 'قسطرة غسيل', 'بيرم كاث'],
+    workup: ['CBC', 'Coagulation', 'RFT', 'Electrolytes', 'Chest X-ray', 'Ultrasound'],
+    phases: {
+      admission: ['Right internal jugular preferred; ultrasound-guided', 'Plan definitive AV access early (catheter is a bridge)', 'Check K⁺ and coagulation before insertion'],
+      preop: [],
+      postop: ['CXR: tip at cavo-atrial junction, exclude pneumothorax', 'Exit site care'],
+      discharge: ['Fistula planning referral'],
+    },
+    complications: [
+      { name: 'Catheter-related bloodstream infection', from: 2, to: 9999, watch: 'Fever/rigors on dialysis', action: 'Blood cultures (catheter + peripheral), antibiotics, consider removal' },
+      { name: 'Catheter dysfunction / thrombosis', from: 0, to: 9999, watch: 'Poor flows', action: 'Lock therapy, reposition, exchange' },
+      { name: 'Pneumothorax / haemorrhage', from: 0, to: 1, watch: 'Dyspnoea, neck swelling', action: 'CXR, pressure' },
+    ],
+    redflags: [],
+    refs: ['esvs_access'],
+  },
+];
+
+// قواعد عامة على التحاليل — تنطبق على كل المرضى
+// field: مفتاح القيمة بالتحليل، op: < أو >، v: القيمة، level: high | med
+export const LAB_FIELDS = [
+  { key: 'hb', label: 'Hb', unit: 'g/dl' },
+  { key: 'wbc', label: 'WBC', unit: '×10³' },
+  { key: 'plt', label: 'PLT', unit: '×10³' },
+  { key: 'na', label: 'Na', unit: 'mmol/L' },
+  { key: 'k', label: 'K', unit: 'mmol/L' },
+  { key: 'urea', label: 'Urea', unit: 'mg/dl' },
+  { key: 'cr', label: 'Creatinine', unit: 'mg/dl' },
+  { key: 'glu', label: 'Glucose', unit: 'mg/dl' },
+  { key: 'inr', label: 'INR', unit: '' },
+  { key: 'aptt', label: 'aPTT', unit: 's' },
+  { key: 'crp', label: 'CRP', unit: 'mg/L' },
+  { key: 'lactate', label: 'Lactate', unit: 'mmol/L' },
+  { key: 'ck', label: 'CK', unit: 'U/L' },
+  { key: 'trop', label: 'Troponin', unit: 'ng/L' },
+  { key: 'alb', label: 'Albumin', unit: 'g/dl' },
+];
+
+export const LAB_RULES = [
+  { f: 'hb', op: '<', v: 7, level: 'high', text: 'Hb < 7 g/dl — consider transfusion; look for bleeding source', ref: 'sabiston' },
+  { f: 'hb', op: '<', v: 8, level: 'med', text: 'Hb < 8 g/dl — transfusion threshold for cardiac/vascular patients; recheck', ref: 'sabiston' },
+  { f: 'k', op: '>', v: 6, level: 'high', text: 'K⁺ > 6 — ECG now, calcium gluconate, insulin-dextrose; think reperfusion/rhabdo/AKI', ref: 'kdigo' },
+  { f: 'k', op: '>', v: 5.5, level: 'med', text: 'K⁺ > 5.5 — repeat, stop K⁺ supplements/ACEi', ref: 'kdigo' },
+  { f: 'k', op: '<', v: 3.2, level: 'med', text: 'K⁺ < 3.2 — replace (arrhythmia/AF risk post-op), check Mg²⁺', ref: 'sabiston' },
+  { f: 'na', op: '<', v: 128, level: 'med', text: 'Na⁺ < 128 — assess fluid status and medications', ref: 'sabiston' },
+  { f: 'plt', op: '<', v: 50, level: 'high', text: 'Platelets < 50 — bleeding risk; defer elective surgery; consider HIT if on heparin', ref: 'accp_hit' },
+  { f: 'plt', op: '<', v: 100, level: 'med', text: 'Platelets < 100 — check trend', ref: 'accp_hit' },
+  { f: 'inr', op: '>', v: 1.5, level: 'med', text: 'INR > 1.5 — correct before surgery/central lines', ref: 'esc_periop' },
+  { f: 'wbc', op: '>', v: 15, level: 'med', text: 'WBC > 15 — look for infection (wound, chest, urine, line, graft)', ref: 'sabiston' },
+  { f: 'lactate', op: '>', v: 4, level: 'high', text: 'Lactate > 4 — hypoperfusion: think bowel ischaemia, limb ischaemia, sepsis, bleeding', ref: 'sabiston' },
+  { f: 'lactate', op: '>', v: 2, level: 'med', text: 'Lactate > 2 — repeat after resuscitation', ref: 'sabiston' },
+  { f: 'ck', op: '>', v: 5000, level: 'high', text: 'CK > 5000 — rhabdomyolysis: IV fluids, UO 1–2 ml/kg/h, check K⁺ & creatinine; exclude compartment syndrome', ref: 'esvs_ali' },
+  { f: 'glu', op: '>', v: 250, level: 'med', text: 'Glucose > 250 — insulin regimen; wound-infection risk', ref: 'iwgdf' },
+  { f: 'glu', op: '<', v: 70, level: 'high', text: 'Glucose < 70 — hypoglycaemia: treat now, review insulin', ref: 'sabiston' },
+  { f: 'trop', op: '>', v: 50, level: 'med', text: 'Raised troponin — MINS: ECG, cardiology, aspirin/statin if not contraindicated', ref: 'esc_periop' },
+  { f: 'alb', op: '<', v: 2.5, level: 'med', text: 'Albumin < 2.5 — poor healing risk; dietitian', ref: 'sabiston' },
+];
+
+// تحضير العملية — قائمة تحقق عامة + إضافات حسب النوع
+export const PREOP_CHECKLIST = [
+  { key: 'consent', label: 'الموافقة الجراحية (Consent)' },
+  { key: 'anaesthesia', label: 'تقييم التخدير' },
+  { key: 'labs', label: 'تحاليل ما قبل العملية (CBC, RFT, Coag)' },
+  { key: 'xmatch', label: 'حجز الدم / Cross-match' },
+  { key: 'ecg', label: 'ECG ± Echo' },
+  { key: 'imaging', label: 'الأشعة المطلوبة متوفرة بالصالة' },
+  { key: 'anticoag', label: 'خطة مضادات التخثر والأسبرين' },
+  { key: 'npo', label: 'الصيام (NPO)' },
+  { key: 'marking', label: 'تعليم الجهة (Site marking)' },
+  { key: 'icu', label: 'حجز سرير عناية إذا مطلوب' },
+  { key: 'abx', label: 'المضاد الحيوي الوقائي' },
+];
+
+// كلمات تساعد على تمييز الأمراض المرافقة والأدوية
+export const COMORBIDITIES = ['DM', 'HTN', 'IHD', 'HF', 'AF', 'CKD', 'Dialysis', 'COPD', 'Asthma', 'Smoker', 'Stroke', 'Cancer', 'Obesity', 'Liver disease', 'Anticoagulated'];
+
+export const ANTICOAG_WORDS = ['warfarin', 'apixaban', 'eliquis', 'rivaroxaban', 'xarelto', 'dabigatran', 'pradaxa', 'edoxaban', 'clopidogrel', 'plavix', 'ticagrelor', 'brilinta', 'prasugrel', 'enoxaparin', 'clexane', 'heparin'];
+
+export const INVESTIGATION_TYPES = {
+  lab: ['CBC', 'RFT', 'Electrolytes', 'LFT', 'Coagulation', 'Blood glucose', 'HbA1c', 'CRP', 'ESR', 'Lactate', 'ABG', 'CK', 'Troponin', 'D-dimer', 'Lipid profile', 'Culture', 'Pleural fluid analysis', 'Cytology', 'Cross-match', 'Group & screen', 'Albumin', 'LDH', 'Other lab'],
+  imaging: ['Chest X-ray', 'X-ray', 'X-ray foot', 'CT angiography', 'CT chest', 'CT brain', 'CT pulmonary angiography', 'CT abdomen', 'MRI', 'MRI foot', 'Ultrasound chest', 'Ultrasound', 'PET-CT', 'Angiography (DSA)', 'Other imaging'],
+  report: ['Duplex', 'Duplex vein mapping', 'Echo', 'ECG', 'ABI', 'Spirometry', 'DLCO', 'Bronchoscopy', 'Biopsy', 'Histopathology', 'eFAST', 'Consultation', 'Discharge summary', 'Operative note', 'Other report'],
+};
