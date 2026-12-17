@@ -116,8 +116,8 @@ function doText(n) {
 }
 function doEl(el) {
   if (el.closest?.('[data-noi18n]') || el.isContentEditable) return;
-  for (const a of ATTRS) { const v = el.getAttribute(a); if (v && AR.test(v)) el.setAttribute(a, tr(v)); }
-  if (el.tagName === 'INPUT' && (el.type === 'button' || el.type === 'submit') && AR.test(el.value)) el.value = tr(el.value);
+  for (const a of ATTRS) { const v = el.getAttribute(a); if (v && AR.test(v)) { const n = tr(v); if (n !== v) el.setAttribute(a, n); } }
+  if (el.tagName === 'INPUT' && (el.type === 'button' || el.type === 'submit') && AR.test(el.value)) { const n = tr(el.value); if (n !== el.value) el.value = n; }
   if (el.getAttribute('dir') === 'rtl' && !el.hasAttribute('data-keep-dir')) el.setAttribute('dir', 'ltr');
 }
 export function translateTree(root) {

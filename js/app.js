@@ -14,7 +14,8 @@ const NAV = [
   { h: 'dashboard', t: 'الردهات', i: 'home', m: true },
   { h: 'patients', t: 'المرضى', i: 'users', m: true },
   { h: 'operations', t: 'العمليات', i: 'calendar', m: true },
-  { h: 'alerts', t: 'التنبيهات', i: 'bell', m: true },
+  { h: 'qbank', t: 'بنك الأسئلة', i: 'quiz', m: true },
+  { h: 'alerts', t: 'التنبيهات', i: 'bell' },
   { h: 'handover', t: 'التسليم', i: 'swap' },
   { h: 'attendings', t: 'الاختصاصيين', i: 'doctor' },
   { h: 'books', t: 'المكتبة', i: 'library' },
@@ -28,6 +29,7 @@ const VIEWS = {
   patients: () => import('./views/patients.js'),
   patient: () => import('./views/patient.js'),
   ward: () => import('./views/ward.js'),
+  qbank: () => import('./views/qbank.js'),
   operations: () => import('./views/operations.js'),
   alerts: () => import('./views/alerts.js'),
   handover: () => import('./views/handover.js'),
@@ -103,6 +105,11 @@ export async function route() {
 }
 export async function refresh() { await loadAll(); await route(); runNotifications(); }
 window.addEventListener('hashchange', route);
+// الضغط على رابط الصفحة الحالية يرجعها لبدايتها (مثلاً من داخل امتحان إلى بنك الأسئلة)
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); document.getElementById('view').dataset.route = ''; route(); }
+});
 window.addEventListener('resize', () => { slideIndicator($('#nav')); slideIndicator($('#bottom-nav')); });
 
 async function loadProfile() {

@@ -1,6 +1,6 @@
 // يخزن واجهة التطبيق للفتح السريع، والبيانات دائماً من السيرفر
-const CACHE = 'sr-v1.6.0';
-const SHELL = ['./', 'index.html', 'css/style.css', 'manifest.json', 'icons/icon-192.png', 'js/app.js', 'js/config.js', 'js/supa.js', 'js/ui.js', 'js/store.js', 'js/engine.js', 'js/notify.js', 'js/catalog.js', 'js/icons.js', 'js/ai.js', 'js/report.js', 'js/kb/cts_vascular.js', 'js/kb/drug_rules.js', 'js/i18n.js', 'js/i18n_en.js', 'js/views/rails.js', 'js/motion.js',
+const CACHE = 'sr-v1.7.0';
+const SHELL = ['./', 'index.html', 'css/style.css', 'manifest.json', 'icons/icon-192.png', 'js/app.js', 'js/config.js', 'js/supa.js', 'js/ui.js', 'js/store.js', 'js/engine.js', 'js/notify.js', 'js/catalog.js', 'js/icons.js', 'js/ai.js', 'js/report.js', 'js/kb/cts_vascular.js', 'js/kb/drug_rules.js', 'js/i18n.js', 'js/i18n_en.js', 'js/views/rails.js', 'js/motion.js', 'js/views/qbank.js', 'js/qbank/index.js', 'js/qbank/thoracic.js', 'js/qbank/vascular.js', 'js/qbank/general.js', 'js/qbank/cases.js',
   ...['common', 'dashboard', 'ward', 'patients', 'patient', 'operations', 'alerts', 'handover', 'attendings', 'library', 'books', 'settings', 'admin'].map(v => `js/views/${v}.js`)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

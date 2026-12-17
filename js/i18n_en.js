@@ -273,12 +273,20 @@ export const EN = {
   'نظام المقيم الأقدم': 'Senior Resident system', 'y': 'y',
   'مستقر': 'Stable', 'بدون غرفة': 'No room', 'المرضى الراقدين': 'Admitted patients', 'العمليات القادمة': 'Upcoming operations', 'خرجوا مؤخراً': 'Recently discharged',
   'ماكو مرضى راقدين هنا.': 'No admitted patients here.', 'التالي': 'Next', 'السابق': 'Previous',
-  'راقدين': 'Admitted', 'معدل الرقود (يوم)': 'Average stay (days)', 'ماكو تحاليل بعد': 'No labs yet',
+  'معدل الرقود (يوم)': 'Average stay (days)', 'ماكو تحاليل بعد': 'No labs yet',
+  "بنك الأسئلة": "Question bank", "مستواك الحالي": "Your current level", "ابدأ أول تدريب": "Start your first practice", "تدريب ذكي": "Smart practice", "يركّز على اللي ما جاوبته واللي غلطت بيه": "Focuses on unanswered and missed questions", "امتحان تجريبي": "Mock exam", "وقت محدد ونتيجة مفصّلة بالآخر": "Timed, with a detailed result", "حالات تفاعلية": "Interactive cases", "قرار بعد قرار مثل الطوارئ": "Decision by decision, like the ER", "رتّب الخطوات": "Order the steps", "إجراءات وبروتوكولات بالتسلسل": "Procedures and protocols in sequence", "أخطائي": "My mistakes", "ماكو أخطاء لحد الآن": "No mistakes yet", "المحفوظة": "Saved", "احفظ أي سؤال حتى ترجعله": "Save any question to come back to it", "جراحة الصدر والقلب": "Thoracic & cardiac", "الأوعية الدموية": "Vascular", "الإصابات والعناية": "Trauma & critical care", "الأسئلة مكتوبة خصيصاً لهذا النظام بالاعتماد على الإرشادات والمراجع المذكورة بكل سؤال. إذا لاحظت خطأ علمي بلّغ الإدارة.": "Questions are written for this system based on the guidelines and references cited in each one. Report any scientific error to the admin.", "إنهاء": "End", "السؤال التالي": "Next question", "النتيجة": "Result", "مرة ثانية": "Try again", "ممتاز": "Excellent", "جيد، تكدر أحسن": "Good \u2014 you can do better", "يحتاج مراجعة": "Needs review", "جهّز امتحانك": "Set up your exam", "كل المواضيع": "All topics", "سؤال": "questions", "ابدأ الامتحان": "Start exam", "دقيقة وربع لكل سؤال، والنتيجة والشرح تطلع بالآخر مثل الامتحان الحقيقي.": "75 seconds per question; results and explanations appear at the end, like the real exam.", "سلّم": "Submit", "مراجعة وتسليم": "Review & submit", "حسب الموضوع": "By topic", "مراجعة الأسئلة": "Question review", "نتيجة ناجحة بمعيار أغلب امتحانات البورد": "A pass by most board standards", "دون حد النجاح المعتاد — راجع المواضيع الضعيفة": "Below the usual pass mark \u2014 review weak topics", "الحالات": "Cases", "حالة ثانية": "Another case", "قرارات": "decisions", "منجزة": "Completed", "تحقق": "Check", "أعد": "Retry", "التمرين التالي": "Next exercise", "اسحب الخطوات أو استخدم الأسهم حتى ترتبها بالتسلسل الصحيح.": "Drag the steps or use the arrows to put them in the correct order.", "ماكو أسئلة هنا بعد": "No questions here yet", "يوم متتالي": "day streak", "للمراجعة": "to review", "محفوظة": "saved", "الكل": "All",
+  'تعليم': 'Flag',
   'من': 'from', 'بعد': 'in', 'عندك': 'You have', 'تنبيه جديد —': 'new alerts —', 'منها مهمة': 'important', 'د.': 'Dr.', 'لـ': 'for', 'محوّل': 'Transferred',
 };
 
 // أنماط للنصوص المتغيرة (أرقام)
 export const EN_PATTERNS = [
+  [/^جاوبت (\d+) من (\d+) سؤال، (\d+) صح\.$/, 'You answered $1 of $2 questions, $3 correct.'],
+  [/^(\d+) سؤال، (\d+) حالات تفاعلية و(\d+) تمارين ترتيب، .*$/, '$1 questions, $2 interactive cases and $3 ordering exercises, written around the thoracic & vascular board topics.'],
+  [/^(\d+) سؤال تحتاج تعيده$/, '$1 questions to redo'],
+  [/^(\d+) من (\d+)$/, '$1 of $2'],
+  [/^(.+): (\d+) صح من (\d+)$/, '$1: $2 correct of $3'],
+  [/^باقي (\d+) سؤال بدون جواب\. تسلّم؟$/, '$1 questions unanswered. Submit?'],
   [/^ملخصات سريرية مكتوبة من الإرشادات المذكورة \(إصدار القاعدة (.+?)\)\..*$/, 'Clinical summaries written from the cited guidelines (knowledge base version $1). Review them against your department’s approved protocol; they are reminders and do not replace clinical judgement.'],
   [/^تسليم الخفارة · (.+)$/, (m, d) => 'On-call handover · ' + d],
   [/^قائمة (.+)$/, (m, d) => 'List · ' + d],
