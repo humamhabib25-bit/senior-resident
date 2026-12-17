@@ -7,6 +7,7 @@ import { ic } from './icons.js';
 import { allAlerts, wardNames } from './store.js';
 import { fmtDate, localISO } from './ui.js';
 import { initI18n, isEn, setLang } from './i18n.js';
+import { enhance, transition, slideIndicator } from './motion.js';
 import { CONDITIONS, SOURCES } from './kb/cts_vascular.js';
 
 const NAV = [
@@ -41,8 +42,12 @@ function renderNav(active) {
   const isAdmin = state.profile?.role === 'admin';
   const items = [...NAV, ...(isAdmin ? ADMIN_NAV : [])];
   const hi = allAlerts().filter(a => a.level === 'high').length;
+  const keep = (n) => n.querySelector('.ind');
+  const i1 = keep($('#nav')), i2 = keep($('#bottom-nav'));
   $('#nav').innerHTML = items.map(n => `<a href="#${n.h}" class="${n.h === active ? 'on' : ''}">${ic(n.i)}${esc(n.t)}${n.h === 'alerts' && hi ? `<span class="count">${hi}</span>` : ''}</a>`).join('');
-  $('#bottom-nav').innerHTML = items.filter(n => n.m).map(n => `<a href="#${n.h}" class="${n.h === active ? 'on' : ''}">${ic(n.i, 20)}${esc(n.t)}</a>`).join('');
+  $('#bottom-nav').innerHTML = items.filter(n => n.m).map(n => `<a href="#${n.h}" class="${n.h === active ? 'on' : ''}">${ic(n.i, 20)}<span>${esc(n.t)}</span></a>`).join('');
+  if (i1) $('#nav').prepend(i1); if (i2) $('#bottom-nav').prepend(i2);
+  requestAnimationFrame(() => { slideIndicator($('#nav')); slideIndicator($('#bottom-nav')); });
 }
 
 // أزرار الردهات داخل الهيدر
@@ -80,10 +85,16 @@ export async function route() {
   try {
     const mod = await VIEWS[key]();
     current = mod;
-    $('#page-title').textContent = mod.title || APP_NAME;
-    await mod.render(view, arg ? decodeURIComponent(arg) : undefined);
+    const same = view.dataset.route === location.hash;
+    const draw = async () => {
+      $('#page-title').textContent = mod.title || APP_NAME;
+      await mod.render(view, arg ? decodeURIComponent(arg) : undefined);
+      if (!same) window.scrollTo(0, 0);
+    };
+    if (same) await draw(); else await transition(draw);
+    view.dataset.route = location.hash;
     view.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    if (!same) enhance(view); else enhance && view.querySelectorAll('.tilt').length && import('./motion.js').then(m => m.tilt(view));
   } catch (e) {
     console.error(e);
     view.innerHTML = `<div class="card"><h3>صار خطأ</h3><p class="muted">${esc(e.message)}</p><button class="btn" onclick="location.reload()">إعادة تحميل</button></div>`;
@@ -92,6 +103,7 @@ export async function route() {
 }
 export async function refresh() { await loadAll(); await route(); runNotifications(); }
 window.addEventListener('hashchange', route);
+window.addEventListener('resize', () => { slideIndicator($('#nav')); slideIndicator($('#bottom-nav')); });
 
 async function loadProfile() {
   const { data, error } = await sb.from('profiles').select('*').eq('id', state.user.id).single();

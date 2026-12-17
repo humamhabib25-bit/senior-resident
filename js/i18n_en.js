@@ -273,6 +273,7 @@ export const EN = {
   'نظام المقيم الأقدم': 'Senior Resident system', 'y': 'y',
   'مستقر': 'Stable', 'بدون غرفة': 'No room', 'المرضى الراقدين': 'Admitted patients', 'العمليات القادمة': 'Upcoming operations', 'خرجوا مؤخراً': 'Recently discharged',
   'ماكو مرضى راقدين هنا.': 'No admitted patients here.', 'التالي': 'Next', 'السابق': 'Previous',
+  'راقدين': 'Admitted', 'معدل الرقود (يوم)': 'Average stay (days)', 'ماكو تحاليل بعد': 'No labs yet',
   'من': 'from', 'بعد': 'in', 'عندك': 'You have', 'تنبيه جديد —': 'new alerts —', 'منها مهمة': 'important', 'د.': 'Dr.', 'لـ': 'for', 'محوّل': 'Transferred',
 };
 

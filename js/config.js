@@ -2,4 +2,4 @@
 export const SUPABASE_URL = 'https://qytyesvrsddccfahaxoc.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_uYvpaGBIDwUrobLridyQXQ_huTFo_x-';
 export const APP_NAME = 'المقيم الأقدم';
-export const APP_VERSION = "1.5.0";
+export const APP_VERSION = "1.6.0";
