@@ -9,8 +9,8 @@ import { countUp, stagger } from '../motion.js';
 export const title = 'بنك الأسئلة';
 
 const S = { attempts: [], marks: new Set(), loaded: false };
-const tn = (k) => (isEn() ? TOPICS[k]?.en : TOPICS[k]?.ar) || k;
-const gn = (k) => (isEn() ? GROUPS[k]?.en : GROUPS[k]?.ar) || k;
+const tn = (k) => TOPICS[k]?.en || k;
+const gn = (k) => GROUPS[k]?.en || k;
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const byId = Object.fromEntries(MCQS.map(q => [q.id, q]));
 

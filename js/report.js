@@ -1,4 +1,4 @@
-import { LOC, t, translateTree, isEn } from './i18n.js';
+import { LOC, t, translateTree, isEn, translateMed } from './i18n.js';
 // تقرير PDF كامل لرحلة المريض: يُرسم بمحرك المتصفح نفسه (العربي سليم) ثم يتحول لصفحات A4
 import { state, patient, patientInvs, patientOps, patientMeds, analysisOf, attName, where, SOURCES_AR, OUTCOME_AR } from './store.js';
 import { db, sb, uploadFile } from './supa.js';
@@ -101,7 +101,7 @@ export async function renderPdf(html, title) {
   host.style.cssText = 'position:fixed;left:-10000px;top:0;z-index:-1';
   host.innerHTML = `<style>${CSS}</style>${html}`;
   document.body.append(host);
-  translateTree(host);
+  translateTree(host); translateMed(host);
   try {
     await document.fonts?.ready;
     const node = host.querySelector('.rep');

@@ -130,10 +130,50 @@ export function translateTree(root) {
   while ((n = w.nextNode())) n.nodeType === 3 ? doText(n) : doEl(n);
 }
 
+// المصطلحات والعناوين الطبية تبقى بالإنگليزي حتى بالنسخة العربية
+const MED_KEYS = ['النبذة', 'المعلومات الشخصية', 'التاريخ المرضي', 'العلاجات', 'التحاليل المختبرية', 'التحاليل', 'الأشعة التصويرية', 'تقارير أخرى',
+  'ملاحظات العملية', 'موعد العملية', 'تقرير الخروج', 'السجل اليومي', 'الخطوات والمضاعفات', 'المعلومات الشخصية والدخول',
+  'الشكوى الرئيسية (C/C)', 'القصة المرضية الحالية (HPI)', 'السوابق المرضية (PMH)', 'السوابق الجراحية (PSH)', 'التاريخ العائلي', 'التاريخ الاجتماعي (تدخين، عمل…)',
+  'الشكوى الرئيسية', 'القصة المرضية', 'السوابق المرضية', 'السوابق الجراحية', 'الأمراض المرافقة', 'الحساسية', 'التشخيص', 'التشخيص المبدئي', 'التشخيص / المرحلة', 'فصيلة الدم',
+  'البروتوكول المرتبط', 'البروتوكول', 'التخدير', 'الجرّاحون', 'الموجودات (Findings)', 'النزف التقديري', 'مضاعفات أثناء العملية', 'أوامر ما بعد العملية', 'تفاصيل العملية (Procedure)',
+  'ملخص الحالة', 'ملخص الخروج', 'علاجات الخروج', 'المتابعة والتعليمات', 'المتابعة', 'سبب الوفاة', 'وقت الوفاة', 'تاريخ ووقت الوفاة', 'المصير', 'مصير المريض',
+  'خرج متحسناً', 'خرج بنفس وضعه', 'نُقل إلى مستشفى آخر', 'خرج على مسؤوليته', 'متوفى',
+  'تحضير العملية', 'تحاليل ما قبل العملية (CBC, RFT, Coag)', 'حجز الدم / Cross-match', 'الموافقة الجراحية (Consent)', 'تعليم الجهة (Site marking)', 'الصيام (NPO)', 'تقييم التخدير',
+  'التقييم القلبي وإيقاف مضادات التخثر', 'المضاد الحيوي الوقائي', 'خطة مضادات التخثر والأسبرين',
+  'الجرعة', 'الطريق', 'التكرار', 'الاسم العلمي', 'الاسم التجاري', 'التداخلات الدوائية', 'مراجعة الأدوية', 'العلاجات الحالية', 'العلاجات الملغاة',
+  'فحوصات ناقصة حسب البروتوكول', 'مضاعفات انتبه لها', 'مضاعفات متوقعة بعد العمليات', 'تسليم SBAR', 'أيام الرقود', 'مدة الرقود', 'معدل الرقود (يوم)', 'ملاحظة اليوم SOAP',
+  'آخر النتائج غير الطبيعية', 'جدول المقارنة', 'ورقة التحاليل', 'إدراج التحليل كصورة', 'ملاحظة المتابعة', 'الفحص', 'النتيجة / التقرير', 'دخول / تقييم', 'بعد العملية',
+  'منين جاي المريض؟', 'الطوارئ', 'العيادة الاستشارية', 'استشارة من قسم آخر', 'إحالة من طبيب', 'محوّل من مستشفى آخر', 'دخول بارد (مجدول)', 'من العناية المركزة',
+  'تاريخ الدخول', 'تاريخ الخروج', 'الاختصاصي', 'تقرير الحالة الكامل', 'تقرير الحالة', 'تقرير خروج', 'المرفقات'];
+let MED = null;
+export const med = (s) => { if (!MED) MED = new Map(MED_KEYS.filter(k => dict.has(k)).map(k => [k, dict.get(k)])); return MED.get(s) ?? s; };
+function medText(n) {
+  const v = n.nodeValue; if (!v || !AR.test(v)) return;
+  const p = n.parentElement; if (!p || p.closest('[data-noi18n],textarea,script,style')) return;
+  const s = v.replace(/\s+/g, ' ').trim();
+  let r = MED.get(s);
+  if (r == null) { const m = s.match(/^(.+?) \((\d+)\)$/); if (m && MED.has(m[1])) r = `${MED.get(m[1])} (${m[2]})`; }
+  if (r == null) { const m = s.match(/^(.+?):$/); if (m && MED.has(m[1])) r = MED.get(m[1]) + ':'; }
+  if (r != null && r !== s) n.nodeValue = v.replace(s, r);
+}
+function medTree(root) {
+  if (root.nodeType === 3) return medText(root);
+  if (root.nodeType !== 1) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) medText(n);
+}
+export function translateMed(root) { if (!isEn()) { med(''); medTree(root); } }
+
 export function initI18n(extra = {}) {
   addTerms(extra);
   const html = document.documentElement;
-  if (!isEn()) { html.lang = 'ar'; html.dir = 'rtl'; return; }
+  if (!isEn()) {
+    html.lang = 'ar'; html.dir = 'rtl';
+    med(''); medTree(document.body);
+    new MutationObserver((list) => { for (const m of list) { if (m.type === 'characterData') medText(m.target); else m.addedNodes.forEach(medTree); } })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+    return;
+  }
   html.lang = 'en'; html.dir = 'ltr'; html.classList.add('lang-en');
   document.title = tr(document.title);
   translateTree(document.body);
