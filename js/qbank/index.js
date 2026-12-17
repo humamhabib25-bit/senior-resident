@@ -3,6 +3,7 @@ import { THORACIC } from './thoracic.js';
 import { VASCULAR } from './vascular.js';
 import { GENERAL } from './general.js';
 import { CASES, ORDERS } from './cases.js';
+import { EXTRA1 } from './extra1.js';
 
 export const TOPICS = {
   anatomy: { ar: 'التشريح', en: 'Anatomy', g: 'th' }, physiology: { ar: 'الفسلجة', en: 'Physiology', g: 'th' },
@@ -23,9 +24,10 @@ export const TOPICS = {
   mesenteric: { ar: 'نقص تروية المساريقا', en: 'Mesenteric ischaemia', g: 'va' }, diabetic_foot: { ar: 'القدم السكرية', en: 'Diabetic foot', g: 'va' },
   ulcers: { ar: 'تقرحات الساق', en: 'Leg ulcers', g: 'va' },
   shock: { ar: 'الصدمة', en: 'Shock', g: 'ge' }, gcs: { ar: 'مقياس غلاسكو', en: 'GCS', g: 'ge' }, atls: { ar: 'الإصابات (ATLS)', en: 'Trauma (ATLS)', g: 'ge' },
+  basic_science: { ar: 'العلوم الأساسية (برايمري)', en: 'Basic science (primary)', g: 'ge' },
   critical_care: { ar: 'العناية ورعاية ما بعد العملية', en: 'Critical & postoperative care', g: 'ge' }, principles: { ar: 'مبادئ جراحية', en: 'Surgical principles', g: 'ge' },
 };
 export const GROUPS = { th: { ar: 'جراحة الصدر والقلب', en: 'Thoracic & cardiac' }, va: { ar: 'الأوعية الدموية', en: 'Vascular' }, ge: { ar: 'الإصابات والعناية', en: 'Trauma & critical care' } };
-export const MCQS = [...THORACIC, ...VASCULAR, ...GENERAL];
+export const MCQS = [...THORACIC, ...VASCULAR, ...GENERAL, ...EXTRA1];
 export { CASES, ORDERS };
 export const BANK_VERSION = '2026.12';

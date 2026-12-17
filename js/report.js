@@ -75,11 +75,11 @@ export async function buildReportHTML(p, kind = 'full') {
 }
 
 const CSS = `.rep{width:794px;background:#fff;color:#1a1a1a;font:13px/1.6 "IBM Plex Sans Arabic",Arial,sans-serif;padding:40px 40px 30px;box-sizing:border-box;text-align:center}
-.rep h1{font-size:24px;margin:0;color:#1f6f8b}
-.rep h2{font-size:15px;margin:22px auto 8px;padding:6px 10px;background:#1f6f8b;color:#fff;border-radius:6px;text-align:center}
-.rep h3{font-size:13px;margin:14px 0 6px;color:#155a72;text-align:center}
+.rep h1{font-size:24px;margin:0;color:#1583c4}
+.rep h2{font-size:15px;margin:22px auto 8px;padding:6px 10px;background:#1583c4;color:#fff;border-radius:6px;text-align:center}
+.rep h3{font-size:13px;margin:14px 0 6px;color:#0d5f93;text-align:center}
 .rep p{margin:4px auto;white-space:pre-wrap;text-align:center;max-width:680px}
-.rh{display:block;width:714px;margin:0 auto;border-bottom:2px solid #1f6f8b;padding-bottom:14px;text-align:center}
+.rh{display:block;width:714px;margin:0 auto;border-bottom:2px solid #1583c4;padding-bottom:14px;text-align:center}
 .rh .rtit,.rh .rmeta{display:block;width:100%}.rh h1{white-space:nowrap;line-height:1.5;margin:0 0 2px}
 .rh p{margin:0;color:#555;line-height:1.6;max-width:none}.rmeta{margin-top:8px}.rmeta b,.rmeta span{display:block;white-space:nowrap;line-height:1.7}.rmeta b{font-size:17px}.rmeta span{color:#555;font-size:12px}
 .rep table{width:714px;max-width:714px;table-layout:fixed;border-collapse:collapse;margin:4px auto;display:table}

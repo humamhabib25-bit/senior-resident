@@ -71,7 +71,7 @@ function renderHeader(key, arg) {
 // الهيدر يصغر تدريجياً وية النزول
 {
   let raf = 0;
-  const onScroll = () => { raf = 0; const y = Math.min(window.scrollY, 120); document.documentElement.style.setProperty('--sc', (y / 120).toFixed(3)); document.getElementById('hero')?.classList.toggle('compact', window.scrollY > 70); };
+  const onScroll = () => { raf = 0; const y = Math.min(window.scrollY, 120); document.documentElement.style.setProperty('--sc', (y / 120).toFixed(3)); const h = document.getElementById('hero'); if (!h) return; const c = h.classList.contains('compact'); if (!c && window.scrollY > 110) h.classList.add('compact'); else if (c && window.scrollY < 20) h.classList.remove('compact'); };
   window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
 }
 

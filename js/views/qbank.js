@@ -153,7 +153,7 @@ function summary(el, right, total, label, again) {
 }
 function confetti(host) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cols = ['#1f7d71', '#58c3ab', '#f0b429', '#e5484d', '#4a90d9'];
+  const cols = ['#1c8fd3', '#5cc4f0', '#f0b429', '#e5484d', '#4a90d9'];
   for (let i = 0; i < 40; i++) {
     const s = document.createElement('i'); s.className = 'cf';
     s.style.cssText = `--x:${(Math.random() * 2 - 1) * 260}px;--y:${-120 - Math.random() * 220}px;--r:${Math.random() * 720}deg;background:${cols[i % cols.length]};animation-delay:${Math.random() * 0.15}s`;

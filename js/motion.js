@@ -55,7 +55,8 @@ export function transition(fn) {
   if (reduce() || !document.startViewTransition) return fn();
   let res;
   const vt = document.startViewTransition(async () => { res = await fn(); });
-  return vt.updateCallbackDone.then(() => res);
+  vt.ready.catch(() => { }); vt.finished.catch(() => { });
+  return vt.updateCallbackDone.then(() => res, () => res);
 }
 
 // مؤشر متحرك تحت الزر الفعّال بالتنقل السفلي والجانبي
