@@ -271,6 +271,8 @@ export const EN = {
   'العمر / الجنس': 'Age / sex', 'المرافق': 'Companion', 'مصدر الدخول': 'Source of admission', 'البروتوكول': 'Protocol', 'الشكوى الرئيسية': 'Chief complaint',
   'القصة المرضية': 'HPI', 'السوابق المرضية': 'PMH', 'السوابق الجراحية': 'PSH', 'لا توجد مسجلة': 'None recorded', 'مجدولة)': 'scheduled)', '(مجدولة)': '(scheduled)',
   'نظام المقيم الأقدم': 'Senior Resident system', 'y': 'y',
+  'مستقر': 'Stable', 'بدون غرفة': 'No room', 'المرضى الراقدين': 'Admitted patients', 'العمليات القادمة': 'Upcoming operations', 'خرجوا مؤخراً': 'Recently discharged',
+  'ماكو مرضى راقدين هنا.': 'No admitted patients here.', 'التالي': 'Next', 'السابق': 'Previous',
   'من': 'from', 'بعد': 'in', 'عندك': 'You have', 'تنبيه جديد —': 'new alerts —', 'منها مهمة': 'important', 'د.': 'Dr.', 'لـ': 'for', 'محوّل': 'Transferred',
 };
 
@@ -301,7 +303,7 @@ export const EN_PATTERNS = [
   [/^القيمة (.+)$/, 'Value $1'],
   [/^آخر تحاليل قبل (\d+) أيام — تحتاج تحديث؟$/, 'Last labs $1 days ago — update needed?'],
   [/^مدة الرقود (\d+) يوم — راجع خطة الخروج أو سبب التأخير$/, 'Length of stay $1 days — review discharge plan or cause of delay'],
-  [/^ارتفاع الكرياتينين (.+?) ← (.+?): معيار AKI/, (m, a, b) => `Creatinine rise ${a} → ${b}: AKI criterion`],
+  [/^ارتفاع الكرياتينين (.+?) ← (.+?): معيار AKI.*$/, 'Creatinine rise $1 → $2: AKI criterion (KDIGO ≥ 0.3 mg/dl) — review fluids, drugs and contrast'],
   [/^هبوط الهيموغلوبين (.+?) ← (.+?) — .*$/, 'Haemoglobin drop $1 → $2 — look for bleeding (wound, drain, haematoma, retroperitoneum)'],
   [/^هبوط الصفيحات ≥ 50% \((.+?) ← (.+?)\) والمريض على هيبارين.*$/, 'Platelet fall ≥ 50% ($1 → $2) on heparin — calculate 4Ts and suspect HIT'],
   [/^CRP يصعد بعد اليوم الثالث \((.+?)\).*$/, 'CRP rising after day 3 ($1) — look for wound/chest infection or leak'],

@@ -4,7 +4,8 @@ import { $, toast, esc, busy } from './ui.js';
 import { runNotifications, updateBell } from './notify.js';
 import { APP_NAME } from './config.js';
 import { ic } from './icons.js';
-import { allAlerts } from './store.js';
+import { allAlerts, wardNames } from './store.js';
+import { fmtDate, localISO } from './ui.js';
 import { initI18n, isEn, setLang } from './i18n.js';
 import { CONDITIONS, SOURCES } from './kb/cts_vascular.js';
 
@@ -44,6 +45,29 @@ function renderNav(active) {
   $('#bottom-nav').innerHTML = items.filter(n => n.m).map(n => `<a href="#${n.h}" class="${n.h === active ? 'on' : ''}">${ic(n.i, 20)}${esc(n.t)}</a>`).join('');
 }
 
+// أزرار الردهات داخل الهيدر
+function renderHeader(key, arg) {
+  const adm = state.patients.filter(p => p.status === 'admitted');
+  const names = wardNames();
+  const on = key === 'ward' ? arg : key === 'dashboard' ? 'all' : null;
+  const pill = (h, label, n, act) => `<a href="#${h}" class="wpill${act ? ' on' : ''}"${act ? ' aria-current="page"' : ''}><span>${esc(label)}</span><i>${n}</i></a>`;
+  const hiW = (w) => allAlerts().some(a => a.level === 'high' && a.patient?.status === 'admitted' && (a.patient.ward || '') === w);
+  $('#ward-pills').innerHTML = pill('dashboard', 'كل الردهات', adm.length, on === 'all')
+    + names.map(w => pill('ward/' + encodeURIComponent(w), w, adm.filter(p => p.ward === w).length, on === w).replace('<i>', hiW(w) ? '<i class="hot">' : '<i>')).join('')
+    + (adm.some(p => !p.ward) ? pill('ward/-', 'بدون ردهة', adm.filter(p => !p.ward).length, on === '-') : '');
+  $('#ward-pills .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  $('#hero-date').textContent = fmtDate(localISO(), true);
+  const nm = (state.profile?.full_name || state.profile?.email || '').replace(/^د\.?\s*/, '').trim();
+  $('#avatar').textContent = nm.split(/\s+/).slice(0, 2).map(x => x[0]).join('');
+  document.body.dataset.page = key;
+}
+// الهيدر يصغر تدريجياً وية النزول
+{
+  let raf = 0;
+  const onScroll = () => { raf = 0; const y = Math.min(window.scrollY, 120); document.documentElement.style.setProperty('--sc', (y / 120).toFixed(3)); document.getElementById('hero')?.classList.toggle('compact', window.scrollY > 70); };
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
+}
+
 let current = null;
 export async function route() {
   if (!state.user) return;
@@ -51,6 +75,7 @@ export async function route() {
   let key = VIEWS[name] ? name : 'dashboard';
   if (key === 'admin' && state.profile?.role !== 'admin') key = 'dashboard';
   renderNav(key === 'patient' ? 'patients' : key === 'ward' ? 'dashboard' : key);
+  renderHeader(key, arg ? decodeURIComponent(arg) : undefined);
   const view = $('#view');
   try {
     const mod = await VIEWS[key]();
